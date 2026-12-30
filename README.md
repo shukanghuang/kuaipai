@@ -1,6 +1,6 @@
 # 快排助手 · Word / WPS 一键排版插件
 
-参照「思享排版助手 4.0.1」参数界面实现的文字快排插件：**WPS 文字加载项（主）+ Microsoft Word Office 加载项（同内核）**，共享同一套参数模板、段落识别、清理规则与设置界面。
+文字快排插件：**WPS 文字加载项（主）+ Microsoft Word Office 加载项（同内核）**，共享同一套参数模板、段落识别、清理规则与设置界面。
 
 ![设置界面](docs/screenshot-settings.png)
 
