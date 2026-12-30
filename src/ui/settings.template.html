@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一键排版自定义参数设置</title>
+<link rel="icon" href="data:,">
+<style>
+/*__DIALOG_CSS__*/
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">排</div>
+      <div class="brand-text">
+        <div class="brand-title">一键排版自定义参数设置</div>
+        <div class="brand-sub">快排助手 · <span id="activeTplLabel">系统默认</span></div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="layout">排版参数</button>
+      <button type="button" class="tab-btn" data-tab="redhead">红头设置</button>
+    </nav>
+  </header>
+
+  <div id="hostActionBar" class="host-action-bar hidden"></div>
+
+  <main class="content">
+    <!-- ============ 排版参数 ============ -->
+    <div id="panel-layout" class="tab-panel active">
+      <div class="row-top">
+        <section class="card card-margins">
+          <h3 class="card-title">页边距参数</h3>
+          <div class="margin-grid">
+            <label class="field"><span>上边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.top"><em>厘米</em></label>
+            <label class="field"><span>下边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.bottom"><em>厘米</em></label>
+            <label class="field"><span>左边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.left"><em>厘米</em></label>
+            <label class="field"><span>右边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.right"><em>厘米</em></label>
+            <label class="field"><span>页眉距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.header"><em>厘米</em></label>
+            <label class="field"><span>页脚距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.footer"><em>厘米</em></label>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" data-check="standardGrid"><span>标准网格设置（22×28）</span></label>
+            <label class="chk"><input type="checkbox" data-check="fixSemicolon"><span>修正分号（二是/三是前加分号）</span></label>
+            <label class="chk"><input type="checkbox" data-check="sealCenter"><span>落款加盖公章（印章居中）</span></label>
+          </div>
+        </section>
+
+        <section class="card card-fonts">
+          <h3 class="card-title">字体参数 <small>行距单位：磅 · 首行缩进单位：字符</small></h3>
+          <table class="font-table">
+            <thead>
+              <tr><th>文本类型</th><th>字体</th><th>字号</th><th>加粗</th><th>行距</th><th>首行缩进</th></tr>
+            </thead>
+            <tbody id="fontRows"></tbody>
+          </table>
+          <div class="latin-row">
+            <label class="field-inline"><span>英文和数字</span><select id="latinFont"></select></label>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">关键词加粗</h3>
+        <div id="keywordBox" class="kw-row"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">页码设置</h3>
+        <div class="pn-row">
+          <label class="field-inline"><span>页码对齐</span>
+            <select id="pnAlign">
+              <option value="oddEven">奇偶不同</option>
+              <option value="center">居中</option>
+              <option value="right">居右</option>
+              <option value="left">居左</option>
+            </select>
+          </label>
+          <label class="field-inline"><span>页码开启</span>
+            <select id="pnEnabled"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><span>左侧符号</span><input id="pnLeft" type="text" maxlength="4" class="sym-input"></label>
+          <label class="field-inline"><span>右侧符号</span><input id="pnRight" type="text" maxlength="4" class="sym-input"></label>
+          <span class="pn-tip">奇偶不同：单页居右、双页居左，各空一字</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">清理选项</h3>
+        <div class="clean-row">
+          <label class="field-inline"><b class="tri">▶</b><span>删除 AI 符号（# * ---）</span>
+            <select data-clean="aiSymbols"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><b class="tri">▶</b><span>删除空格（英文文档请选否）</span>
+            <select data-clean="spaces"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><b class="tri">▶</b><span>英文和数字字体</span>
+            <select data-clean="latinFont"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 红头设置 ============ -->
+    <div id="panel-redhead" class="tab-panel">
+      <section class="card rh-card">
+        <h3 class="card-title">红头内容 <small>文首已有的红头要素会被自动识别并套用样式，不会重复插入</small></h3>
+        <div class="rh-grid">
+          <label class="rh-field span2"><span>发文机关标志</span>
+            <input id="rhOrgan" type="text" placeholder="XX政府文件" maxlength="40">
+            <em>红色小标宋居中显示；留空则使用文档中已有的机关名称</em>
+          </label>
+          <label class="rh-field"><span>发文字号</span>
+            <input id="rhDocNo" type="text" placeholder="XX政府〔2027〕XX号" maxlength="40">
+          </label>
+          <label class="rh-field"><span>签发人（可选）</span>
+            <input id="rhIssuer" type="text" placeholder="XXX" maxlength="20">
+          </label>
+        </div>
+        <p class="rh-note">上框内是可直接编辑的示例（XX政府文件 / XX政府〔2027〕XX号 / XXX），请按实际公文改好再点「保存」或「应用到文档」；签发人留空则不生成。</p>
+      </section>
+
+      <section class="card rh-card">
+        <h3 class="card-title">机关标志样式</h3>
+        <div class="rh-grid cols4">
+          <label class="rh-field"><span>字体</span><select id="rhOrganFont"></select></label>
+          <label class="rh-field"><span>字号</span><select id="rhOrganSize"></select></label>
+          <label class="rh-field"><span>固定行距（磅）</span><input id="rhOrganLine" type="number" step="1" min="10" max="150"></label>
+          <label class="rh-field"><span>字间距（磅）</span><input id="rhOrganSpacing" type="number" step="0.5" min="-5" max="30"></label>
+          <label class="rh-field"><span>横向缩放（%）</span><input id="rhOrganScale" type="number" step="1" min="50" max="200"></label>
+          <label class="rh-field"><span>发文字号字体</span><select id="rhDocNoFont"></select></label>
+          <label class="rh-field"><span>发文字号字号</span><select id="rhDocNoSize"></select></label>
+          <label class="rh-field"><span>发文字号行距（磅）</span><input id="rhDocNoLine" type="number" step="1" min="8" max="100"></label>
+        </div>
+      </section>
+
+      <section class="card rh-card">
+        <h3 class="card-title">红色分隔线</h3>
+        <div class="rh-inline">
+          <label class="field-inline"><span>启用红线</span>
+            <select id="rhRedLineEnabled"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><span>线宽</span>
+            <select id="rhRedLineWeight">
+              <option value="6">0.75 磅</option>
+              <option value="8">1.0 磅</option>
+              <option value="12">1.5 磅（推荐）</option>
+              <option value="18">2.25 磅</option>
+              <option value="24">3.0 磅</option>
+            </select>
+          </label>
+          <label class="field-inline"><span>红线后空行数</span>
+            <input id="rhBlankAfter" type="number" step="1" min="0" max="10" class="sym-input">
+          </label>
+        </div>
+        <p class="rh-note">说明：「一键排版」会自动识别文首红头并按本页样式处理；「自动红头」在文首没有红头时按上面的内容生成完整的机关标志、发文字号、签发人与红色分隔线。</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ 底部操作栏：排版参数 ============ -->
+  <footer id="layoutFooter" class="footer">
+    <div class="tpl-area">
+      <span class="tpl-label">当前模板</span>
+      <select id="templateSel" class="tpl-select"></select>
+      <div class="tpl-btns">
+        <button type="button" class="btn ghost" id="btnNewTpl">新建模板</button>
+        <button type="button" class="btn ghost" id="btnRenameTpl">重命名</button>
+        <button type="button" class="btn ghost danger" id="btnDeleteTpl">删除</button>
+        <button type="button" class="btn ghost" id="btnResetForm">还原</button>
+      </div>
+      <div id="tplHint" class="tpl-hint">默认模板不能调整参数，请选择其他模板</div>
+    </div>
+    <button type="button" id="btnSave" class="btn primary">设为当前模板固定参数</button>
+  </footer>
+
+  <!-- ============ 底部操作栏：红头设置 ============ -->
+  <footer id="redheadFooter" class="footer hidden">
+    <div class="tpl-area">
+      <div id="rhHint" class="tpl-hint">保存后，点击功能区「自动红头」即可应用到当前文档。</div>
+    </div>
+    <div class="rh-actions">
+      <button type="button" class="btn ghost" id="btnRhReset">恢复默认</button>
+      <button type="button" id="btnRhSave" class="btn ghost strong">保存红头设置</button>
+      <button type="button" id="btnRhApply" class="btn primary">保存并生成红头</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<div id="modalMask" class="modal-mask hidden">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">提示</div>
+    <div class="modal-body">
+      <div id="modalMsg" class="modal-msg"></div>
+      <input id="modalInput" class="modal-input hidden" type="text" maxlength="30">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="modalCancel">取消</button>
+      <button type="button" class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__CORE_JS__*/
+</script>
+<script>
+/*__ENGINE_WPS_JS__*/
+</script>
+<script>
+/*__DIALOG_JS__*/
+</script>
+</body>
+</html>

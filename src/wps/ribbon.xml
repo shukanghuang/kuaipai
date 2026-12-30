@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="sxpbTab" label="快排助手">
+        <group id="sxpbFormatGroup" label="一键排版">
+          <button id="btnFormatAll" label="一键排版" size="large"
+                  onAction="OnAction" getImage="GetImage"
+                  getEnabled="OnGetEnabled" getVisible="OnGetVisible"
+                  supertip="按当前模板参数对全文一键排版：页边距、各级标题与正文字体字号、行距、首行缩进、页码、清理与关键词加粗。"/>
+          <button id="btnQuickFormat" label="选中快排" size="large"
+                  onAction="OnAction" getImage="GetImage"
+                  getEnabled="OnGetEnabled" getVisible="OnGetVisible"
+                  supertip="只对当前选中的文字区域套用排版参数，不改页面设置与页码。"/>
+        </group>
+        <group id="sxpbRedGroup" label="红头">
+          <button id="btnRedhead" label="自动红头" size="large"
+                  onAction="OnAction" getImage="GetImage"
+                  getEnabled="OnGetEnabled" getVisible="OnGetVisible"
+                  supertip="自动识别文首已有的红头要素并套用红头样式；没有红头时按红头设置在文首生成发文机关标志、发文字号与红色分隔线。"/>
+          <button id="btnRedSettings" label="红头设置" size="large"
+                  onAction="OnAction" getImage="GetImage"
+                  getEnabled="OnGetEnabled" getVisible="OnGetVisible"
+                  supertip="设置发文机关标志、发文字号、签发人、红色分隔线等红头参数。"/>
+        </group>
+        <group id="sxpbTplGroup" label="参数模板">
+          <button id="btnSettings" label="参数设置" size="large"
+                  onAction="OnAction" getImage="GetImage"
+                  getEnabled="OnGetEnabled" getVisible="OnGetVisible"
+                  supertip="一键排版自定义参数设置：页边距、字体参数、关键词加粗、页码、清理选项，支持新建与切换模板。"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

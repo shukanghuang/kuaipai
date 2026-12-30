@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一键排版自定义参数设置</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #1c2738;
+  --ink-2: #33445c;
+  --muted: #7b8aa0;
+  --line: #dfe6f0;
+  --line-2: #e8edf5;
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --primary: #2f7df6;
+  --primary-dark: #1e63d6;
+  --navy: #182a4a;
+  --danger: #d9534f;
+  --ok: #2f9e6e;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 400px at 85% -140px, rgba(47, 125, 246, 0.13), transparent 70%),
+    var(--bg);
+}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 20px;
+  color: #fff;
+  background: linear-gradient(118deg, #17284a 0%, #213a63 58%, #244b82 100%);
+  box-shadow: 0 4px 18px -10px rgba(15, 30, 60, 0.55);
+  position: relative;
+  z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 800; color: #fff;
+  background: linear-gradient(145deg, #4da0ff, #2f6ff0);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px -4px rgba(0, 80, 220, .8);
+  flex: 0 0 auto;
+}
+.brand-text { min-width: 0; }
+.brand-title { font-size: 17px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { margin-top: 2px; font-size: 11.5px; color: rgba(214, 228, 250, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub span { color: #9fd0ff; font-weight: 600; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  flex: 0 0 auto;
+}
+.tab-btn {
+  appearance: none; border: 0; background: transparent; color: rgba(235, 243, 255, .85);
+  font: inherit; font-size: 12.5px; padding: 6px 16px; border-radius: 7px; cursor: pointer;
+  transition: background .16s, color .16s;
+  font-family: inherit;
+}
+.tab-btn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.tab-btn.active { background: #fff; color: #1d3b69; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+
+/* ---------------- 内容区 ---------------- */
+.content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 18px 8px;
+}
+.content::-webkit-scrollbar { width: 9px; height: 9px; }
+.content::-webkit-scrollbar-thumb { background: #c5d0df; border-radius: 8px; border: 2px solid var(--bg); }
+.content::-webkit-scrollbar-track { background: transparent; }
+
+.tab-panel { display: none; flex-direction: column; gap: 9px; }
+.tab-panel.active { display: flex; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(20, 40, 80, .04), 0 10px 24px -20px rgba(20, 40, 80, .35);
+  padding: 9px 14px 10px;
+  min-width: 0;
+}
+.card-title {
+  margin: 0 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f3a63;
+  letter-spacing: .3px;
+}
+.card-title::before {
+  content: "";
+  width: 3px; height: 13px; border-radius: 2px;
+  background: linear-gradient(180deg, #4b97ff, #2f7df6);
+  flex: 0 0 auto;
+}
+.card-title small { font-weight: 400; color: #8b98aa; font-size: 11.5px; letter-spacing: 0; margin-left: 2px; }
+
+.row-top {
+  display: grid;
+  grid-template-columns: 318px minmax(0, 1fr);
+  gap: 9px;
+  align-items: stretch;
+}
+
+/* 输入控件通用 */
+input[type="number"], input[type="text"], select {
+  height: 28px;
+  width: 100%;
+  border: 1px solid #cfd8e5;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 0 7px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+select { padding: 0 4px 0 6px; cursor: pointer; }
+input[type="number"] { font-variant-numeric: tabular-nums; }
+input:hover:not(:disabled), select:hover:not(:disabled) { border-color: #aebfd6; }
+input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 125, 246, .14); }
+input:disabled, select:disabled {
+  background: #f2f5f9; color: #9aa7b8; border-color: #e2e8f1; cursor: not-allowed; opacity: 1;
+}
+input.invalid { border-color: #e2605c; box-shadow: 0 0 0 3px rgba(226, 96, 92, .12); }
+
+/* 页边距 */
+.margin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.field span { white-space: nowrap; }
+.field em { font-style: normal; color: #8b98aa; font-size: 11px; }
+
+.checks { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); display: flex; flex-direction: column; gap: 5px; }
+.chk { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.chk input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.chk input:disabled { cursor: not-allowed; }
+
+/* 字体参数表 */
+.card-fonts { overflow-x: auto; }
+.font-table { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+.font-table th {
+  text-align: left; font-weight: 600; font-size: 11.5px; color: #7b8aa0;
+  padding: 0 4px 1px; white-space: nowrap;
+}
+.font-table td { padding: 0 3px; vertical-align: middle; }
+.font-table td.role-name { width: 66px; color: #27405f; font-weight: 600; white-space: nowrap; padding-left: 4px; }
+.font-table td.col-font { min-width: 138px; }
+.font-table td.col-size { width: 86px; }
+.font-table td.col-bold { width: 88px; }
+.font-table td.col-line { width: 68px; }
+.font-table td.col-indent { width: 68px; }
+.font-table td.center { text-align: center; color: #b3bfce; }
+.font-table select { height: 27px; }
+.font-table input[type="number"] { height: 27px; }
+.latin-row { margin-top: 5px; padding-top: 7px; border-top: 1px dashed var(--line-2); }
+.latin-row .field-inline select { width: 190px; }
+
+.field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.field-inline > span { white-space: nowrap; }
+.field-inline select { width: auto; min-width: 86px; height: 27px; }
+.field-inline input[type="text"] { height: 27px; }
+
+/* 关键词加粗 */
+.kw-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; }
+.kw-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.kw-item .tri { color: var(--primary); font-size: 9px; transform: translateY(-.5px); flex: 0 0 auto; }
+.kw-item .kw-label { white-space: nowrap; font-weight: 600; color: #27405f; }
+.kw-item select { width: 122px; height: 27px; flex: 0 0 auto; }
+
+/* 页码 & 清理 */
+.pn-row, .clean-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 24px; }
+.pn-row select { min-width: 80px; }
+.pn-row .sym-input { width: 54px; text-align: center; }
+.pn-tip { font-size: 11.5px; color: #9aa6b7; }
+.clean-row .tri { color: var(--primary); font-size: 9px; margin-right: -3px; }
+.clean-row b { font-weight: 400; }
+.clean-row select { min-width: 68px; }
+
+/* ---------------- 红头设置 ---------------- */
+.rh-card .rh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+.rh-card .rh-grid.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rh-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.rh-field.span2 { grid-column: span 2; }
+.rh-field > span { font-weight: 600; color: #35506f; }
+.rh-field em { font-style: normal; font-size: 11px; color: #93a0b1; line-height: 1.5; }
+.rh-field input[type="text"] { height: 33px; font-size: 13.5px; }
+.rh-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.rh-inline .sym-input { width: 62px; text-align: center; min-width: 0; }
+.rh-note { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line-2); font-size: 11.5px; color: #8a98aa; line-height: 1.75; }
+
+/* ---------------- 底栏 ---------------- */
+.footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 20px 12px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 22px -18px rgba(20, 40, 80, .45);
+  position: relative;
+  z-index: 4;
+}
+.tpl-area {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  min-width: 0;
+}
+.tpl-label { font-size: 12.5px; color: #4b5b72; white-space: nowrap; }
+.tpl-select { width: 178px; height: 32px; font-weight: 600; }
+.tpl-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tpl-hint {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  color: #e06666;
+  line-height: 1.4;
+  min-height: 16px;
+  padding-left: 58px;
+}
+.tpl-hint.ok { color: var(--ok); }
+.tpl-hint.hidden { display: none; }
+.rh-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+#redheadFooter .tpl-hint { padding-left: 0; color: #7b8aa0; min-height: 0; }
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .05s;
+  outline: none;
+}
+.btn:focus-visible { box-shadow: 0 0 0 3px rgba(47, 125, 246, .22); }
+.btn.ghost { background: #f5f8fc; border-color: #d7e0ec; color: #34506f; }
+.btn.ghost:hover:not(:disabled) { background: #eaf2fd; border-color: #b9cde9; color: #1e63d6; }
+.btn.ghost.strong { font-weight: 700; color: #1e63d6; border-color: #bcd4f6; background: #f0f6ff; }
+.btn.ghost.danger { color: #d25a56; }
+.btn.ghost.danger:hover:not(:disabled) { background: #fdeeee; border-color: #f0c4c2; color: #c53d38; }
+.btn:disabled { opacity: .52; cursor: not-allowed; }
+.btn.primary {
+  height: 40px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  background: linear-gradient(180deg, #3f8df8 0%, #2b75ea 100%);
+  box-shadow: 0 8px 18px -8px rgba(47, 125, 246, .7), inset 0 1px 0 rgba(255, 255, 255, .28);
+  flex: 0 0 auto;
+}
+.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #4c97ff 0%, #3180f4 100%); }
+.btn.primary:active:not(:disabled) { transform: translateY(1px); }
+.btn.primary:disabled { background: #c5d2e4; box-shadow: none; color: #fff; }
+.btn.primary .lock-tip { font-weight: 400; font-size: 11px; opacity: .88; margin-left: 4px; }
+
+/* ---------------- Toast / Modal ---------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  transform: translate(-50%, 0);
+  max-width: 78%;
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: rgba(22, 39, 68, .94);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 10px 26px -10px rgba(10, 25, 50, .55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  z-index: 60;
+  white-space: pre-wrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, -6px); }
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 26, 48, .46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  backdrop-filter: blur(1.5px);
+}
+.modal {
+  width: min(380px, calc(100vw - 40px));
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 24px 60px -18px rgba(10, 25, 55, .55);
+  animation: pop .16s ease-out;
+}
+@keyframes pop { from { transform: scale(.96); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+.modal-title { font-size: 14.5px; font-weight: 700; color: #1f3a63; margin-bottom: 8px; }
+.modal-msg { font-size: 12.5px; color: #4b5b72; line-height: 1.65; white-space: pre-wrap; }
+.modal-input { margin-top: 10px; height: 34px !important; font-size: 13.5px !important; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.modal-actions .btn { height: 32px; padding: 0 16px; }
+
+/* ---------------- 响应式（Word 任务窗格 / 窄窗口） ---------------- */
+@media (max-width: 800px) {
+  .content { padding: 10px 10px 8px; overflow-x: hidden; }
+  .topbar { padding: 10px 12px; gap: 8px; flex-wrap: wrap; row-gap: 8px; }
+  .tabs { margin-left: auto; }
+  .brand-sub { display: none; }
+  .brand-title { font-size: 14px; }
+  .brand-mark { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
+  .tab-btn { padding: 5px 10px; font-size: 12px; }
+  .row-top { grid-template-columns: 1fr; }
+  .kw-row { grid-template-columns: 1fr; gap: 8px; }
+  .rh-card .rh-grid, .rh-card .rh-grid.cols4 { grid-template-columns: 1fr 1fr; }
+  .rh-field.span2 { grid-column: span 2; }
+  .footer { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 14px; }
+  .footer .btn.primary { width: 100%; }
+  .tpl-hint { padding-left: 0; }
+  .rh-actions { justify-content: flex-end; flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+  .brand-title { font-size: 13px; max-width: 180px; }
+  .brand-text { min-width: 0; }
+  .tabs { width: 100%; justify-content: center; }
+  .tab-btn { flex: 1 1 0; }
+  .margin-grid { grid-template-columns: 1fr; }
+  .field { grid-template-columns: 42px minmax(0, 1fr) 22px; gap: 4px; font-size: 12px; }
+  .card { padding: 8px 10px 9px; }
+  .footer { padding: 8px 10px; }
+  .tpl-select { width: 100%; }
+  .tpl-btns { width: 100%; }
+  .tpl-btns .btn { flex: 1 1 auto; padding: 0 6px; }
+  .rh-card .rh-grid, .rh-card .rh-grid.cols4 { grid-template-columns: 1fr; }
+  .rh-field.span2 { grid-column: span 1; }
+  .font-table { min-width: 540px; }
+  .tpl-select { flex: 1 1 auto; width: auto; }
+}
+
+/* ---------------- 宿主操作栏（Word 任务窗格） ---------------- */
+.host-action-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.host-action-bar.hidden { display: none !important; }
+.ha-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ha-btn {
+  height: 32px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid #cfd9e8; background: #f7f9fc; color: #27405f;
+  font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.ha-btn:hover { background: #eaf2fd; border-color: #a9c4ee; }
+.ha-btn.primary {
+  border: 0; color: #fff;
+  background: linear-gradient(180deg, #3f8df8, #2b75ea);
+  box-shadow: 0 6px 14px -8px rgba(47, 125, 246, .75);
+}
+.ha-btn.red { background: #fff5f4; border-color: #f2c0bc; color: #cf3a30; }
+.ha-btn.red:hover { background: #ffeceb; border-color: #eba9a4; }
+.ha-status { font-size: 11.5px; color: #7b8aa0; }
+.ha-status.err { color: #d9534f; }
+.ha-status.ok { color: var(--ok); }
+@media (max-width: 800px) {
+  .host-action-bar { padding: 8px 12px; }
+  .ha-btns { width: 100%; }
+  .ha-btn { flex: 1 1 auto; padding: 0 8px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">排</div>
+      <div class="brand-text">
+        <div class="brand-title">一键排版自定义参数设置</div>
+        <div class="brand-sub">快排助手 · <span id="activeTplLabel">系统默认</span></div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="layout">排版参数</button>
+      <button type="button" class="tab-btn" data-tab="redhead">红头设置</button>
+    </nav>
+  </header>
+
+  <div id="hostActionBar" class="host-action-bar hidden"></div>
+
+  <main class="content">
+    <!-- ============ 排版参数 ============ -->
+    <div id="panel-layout" class="tab-panel active">
+      <div class="row-top">
+        <section class="card card-margins">
+          <h3 class="card-title">页边距参数</h3>
+          <div class="margin-grid">
+            <label class="field"><span>上边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.top"><em>厘米</em></label>
+            <label class="field"><span>下边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.bottom"><em>厘米</em></label>
+            <label class="field"><span>左边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.left"><em>厘米</em></label>
+            <label class="field"><span>右边距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.right"><em>厘米</em></label>
+            <label class="field"><span>页眉距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.header"><em>厘米</em></label>
+            <label class="field"><span>页脚距</span><input type="number" step="0.1" min="0" max="15" data-bind="margins.footer"><em>厘米</em></label>
+          </div>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" data-check="standardGrid"><span>标准网格设置（22×28）</span></label>
+            <label class="chk"><input type="checkbox" data-check="fixSemicolon"><span>修正分号（二是/三是前加分号）</span></label>
+            <label class="chk"><input type="checkbox" data-check="sealCenter"><span>落款加盖公章（印章居中）</span></label>
+          </div>
+        </section>
+
+        <section class="card card-fonts">
+          <h3 class="card-title">字体参数 <small>行距单位：磅 · 首行缩进单位：字符</small></h3>
+          <table class="font-table">
+            <thead>
+              <tr><th>文本类型</th><th>字体</th><th>字号</th><th>加粗</th><th>行距</th><th>首行缩进</th></tr>
+            </thead>
+            <tbody id="fontRows"></tbody>
+          </table>
+          <div class="latin-row">
+            <label class="field-inline"><span>英文和数字</span><select id="latinFont"></select></label>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">关键词加粗</h3>
+        <div id="keywordBox" class="kw-row"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">页码设置</h3>
+        <div class="pn-row">
+          <label class="field-inline"><span>页码对齐</span>
+            <select id="pnAlign">
+              <option value="oddEven">奇偶不同</option>
+              <option value="center">居中</option>
+              <option value="right">居右</option>
+              <option value="left">居左</option>
+            </select>
+          </label>
+          <label class="field-inline"><span>页码开启</span>
+            <select id="pnEnabled"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><span>左侧符号</span><input id="pnLeft" type="text" maxlength="4" class="sym-input"></label>
+          <label class="field-inline"><span>右侧符号</span><input id="pnRight" type="text" maxlength="4" class="sym-input"></label>
+          <span class="pn-tip">奇偶不同：单页居右、双页居左，各空一字</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">清理选项</h3>
+        <div class="clean-row">
+          <label class="field-inline"><b class="tri">▶</b><span>删除 AI 符号（# * ---）</span>
+            <select data-clean="aiSymbols"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><b class="tri">▶</b><span>删除空格（英文文档请选否）</span>
+            <select data-clean="spaces"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><b class="tri">▶</b><span>英文和数字字体</span>
+            <select data-clean="latinFont"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 红头设置 ============ -->
+    <div id="panel-redhead" class="tab-panel">
+      <section class="card rh-card">
+        <h3 class="card-title">红头内容 <small>文首已有的红头要素会被自动识别并套用样式，不会重复插入</small></h3>
+        <div class="rh-grid">
+          <label class="rh-field span2"><span>发文机关标志</span>
+            <input id="rhOrgan" type="text" placeholder="XX政府文件" maxlength="40">
+            <em>红色小标宋居中显示；留空则使用文档中已有的机关名称</em>
+          </label>
+          <label class="rh-field"><span>发文字号</span>
+            <input id="rhDocNo" type="text" placeholder="XX政府〔2027〕XX号" maxlength="40">
+          </label>
+          <label class="rh-field"><span>签发人（可选）</span>
+            <input id="rhIssuer" type="text" placeholder="XXX" maxlength="20">
+          </label>
+        </div>
+        <p class="rh-note">上框内是可直接编辑的示例（XX政府文件 / XX政府〔2027〕XX号 / XXX），请按实际公文改好再点「保存」或「应用到文档」；签发人留空则不生成。</p>
+      </section>
+
+      <section class="card rh-card">
+        <h3 class="card-title">机关标志样式</h3>
+        <div class="rh-grid cols4">
+          <label class="rh-field"><span>字体</span><select id="rhOrganFont"></select></label>
+          <label class="rh-field"><span>字号</span><select id="rhOrganSize"></select></label>
+          <label class="rh-field"><span>固定行距（磅）</span><input id="rhOrganLine" type="number" step="1" min="10" max="150"></label>
+          <label class="rh-field"><span>字间距（磅）</span><input id="rhOrganSpacing" type="number" step="0.5" min="-5" max="30"></label>
+          <label class="rh-field"><span>横向缩放（%）</span><input id="rhOrganScale" type="number" step="1" min="50" max="200"></label>
+          <label class="rh-field"><span>发文字号字体</span><select id="rhDocNoFont"></select></label>
+          <label class="rh-field"><span>发文字号字号</span><select id="rhDocNoSize"></select></label>
+          <label class="rh-field"><span>发文字号行距（磅）</span><input id="rhDocNoLine" type="number" step="1" min="8" max="100"></label>
+        </div>
+      </section>
+
+      <section class="card rh-card">
+        <h3 class="card-title">红色分隔线</h3>
+        <div class="rh-inline">
+          <label class="field-inline"><span>启用红线</span>
+            <select id="rhRedLineEnabled"><option value="true">是</option><option value="false">否</option></select>
+          </label>
+          <label class="field-inline"><span>线宽</span>
+            <select id="rhRedLineWeight">
+              <option value="6">0.75 磅</option>
+              <option value="8">1.0 磅</option>
+              <option value="12">1.5 磅（推荐）</option>
+              <option value="18">2.25 磅</option>
+              <option value="24">3.0 磅</option>
+            </select>
+          </label>
+          <label class="field-inline"><span>红线后空行数</span>
+            <input id="rhBlankAfter" type="number" step="1" min="0" max="10" class="sym-input">
+          </label>
+        </div>
+        <p class="rh-note">说明：「一键排版」会自动识别文首红头并按本页样式处理；「自动红头」在文首没有红头时按上面的内容生成完整的机关标志、发文字号、签发人与红色分隔线。</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ 底部操作栏：排版参数 ============ -->
+  <footer id="layoutFooter" class="footer">
+    <div class="tpl-area">
+      <span class="tpl-label">当前模板</span>
+      <select id="templateSel" class="tpl-select"></select>
+      <div class="tpl-btns">
+        <button type="button" class="btn ghost" id="btnNewTpl">新建模板</button>
+        <button type="button" class="btn ghost" id="btnRenameTpl">重命名</button>
+        <button type="button" class="btn ghost danger" id="btnDeleteTpl">删除</button>
+        <button type="button" class="btn ghost" id="btnResetForm">还原</button>
+      </div>
+      <div id="tplHint" class="tpl-hint">默认模板不能调整参数，请选择其他模板</div>
+    </div>
+    <button type="button" id="btnSave" class="btn primary">设为当前模板固定参数</button>
+  </footer>
+
+  <!-- ============ 底部操作栏：红头设置 ============ -->
+  <footer id="redheadFooter" class="footer hidden">
+    <div class="tpl-area">
+      <div id="rhHint" class="tpl-hint">保存后，点击功能区「自动红头」即可应用到当前文档。</div>
+    </div>
+    <div class="rh-actions">
+      <button type="button" class="btn ghost" id="btnRhReset">恢复默认</button>
+      <button type="button" id="btnRhSave" class="btn ghost strong">保存红头设置</button>
+      <button type="button" id="btnRhApply" class="btn primary">保存并生成红头</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<div id="modalMask" class="modal-mask hidden">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">提示</div>
+    <div class="modal-body">
+      <div id="modalMsg" class="modal-msg"></div>
+      <input id="modalInput" class="modal-input hidden" type="text" maxlength="30">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="modalCancel">取消</button>
+      <button type="button" class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ * core.js —— 快排助手 · 纯逻辑内核（不依赖宿主环境，可在浏览器 / WPS / Word / Node 中运行）
+ *
+ * 包含：
+ *   1. 默认参数模板（严格对应参考截图「一键排版自定义参数设置」中的系统默认值）
+ *   2. 参数规范化 / 模板存储（新增、保存、重命名、删除、切换）
+ *   3. 段落角色识别（红头 / 主标题 / 一至三级标题 / 正文 / 主送机关 / 落款 / 日期 / 附件）
+ *   4. 关键词加粗范围计算（一是至十是 / 一要至十要 / 第一至第十）
+ *   5. 清理规则（AI 符号、空格）
+ *   6. 红头识别与配置
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.SXCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 常量
+   * ------------------------------------------------------------------ */
+
+  // 中文字号 → 磅值
+  var SIZES = {
+    '初号': 42, '小初': 36, '一号': 26, '小一': 24, '二号': 22, '小二': 18,
+    '三号': 16, '小三': 15, '四号': 14, '小四': 12, '五号': 10.5, '小五': 9
+  };
+  var SIZE_OPTIONS = ['初号', '小初', '一号', '小一', '二号', '小二', '三号', '小三', '四号', '小四', '五号', '小五'];
+  var FONT_OPTIONS = [
+    '方正小标宋简体', '方正小标宋_GBK', '黑体', '楷体_GB2312', '楷体', '仿宋_GB2312', '仿宋',
+    '宋体', '微软雅黑', '方正仿宋_GBK', '华文中宋', 'Times New Roman', 'Arial'
+  ];
+
+  var ROLE_DEFS = [
+    { key: 'mainTitle', label: '主标题' },
+    { key: 'h1', label: '一级标题' },
+    { key: 'h2', label: '二级标题' },
+    { key: 'h3', label: '三级标题' },
+    { key: 'body', label: '正文' },
+    { key: 'pageNumber', label: '页码字体' }
+  ];
+
+  // 关键词加粗规则：id → 匹配正则（顺序敏感：先长后短）
+  var KEYWORD_DEFS = [
+    { id: 'shi', label: '一是至十是', re: /十[一二三四五六七八九]?是|[一二三四五六七八九]是/g, test: /(?:十[一二三四五六七八九]?|[一二三四五六七八九])是/ },
+    { id: 'yao', label: '一要至十要', re: /十[一二三四五六七八九]?要|[一二三四五六七八九]要/g, test: /(?:十[一二三四五六七八九]?|[一二三四五六七八九])要/ },
+    { id: 'di', label: '第一至第十', re: /第十(?![一二三四五六七八九])|第[一二三四五六七八九]/g, test: /第十(?![一二三四五六七八九])|第[一二三四五六七八九]/ }
+  ];
+  var KEYWORD_MODES = [
+    { value: 'whole', label: '整句加粗' },
+    { value: 'keyword', label: '仅关键词加粗' },
+    { value: 'none', label: '不加粗' }
+  ];
+
+  var TEMPLATE_DEFAULT = '系统默认';
+
+  /* ------------------------------------------------------------------ *
+   * 默认参数（对照参考截图）
+   * ------------------------------------------------------------------ */
+
+  function defaultParams() {
+    return {
+      // 页边距参数（厘米）
+      margins: { top: 3.7, bottom: 3.5, left: 2.8, right: 2.6, header: 1.5, footer: 2.5 },
+      standardGrid: false,   // 标准网格设置（22×28）
+      fixSemicolon: false,   // 修正分号（二是/三是前加分号）
+      sealCenter: false,     // 落款加盖公章（印章居中）
+      // 字体参数：size 为磅值，lineHeight 为固定行距（磅），indent 为首行缩进（字符）
+      fonts: {
+        mainTitle: { font: '方正小标宋简体', size: 22, bold: false, lineHeight: 32, indent: 0 },
+        h1: { font: '黑体', size: 16, bold: false, lineHeight: 28, indent: 2 },
+        h2: { font: '楷体_GB2312', size: 16, bold: false, lineHeight: 28, indent: 2 },
+        h3: { font: '仿宋_GB2312', size: 16, bold: true, lineHeight: 28, indent: 2 },
+        body: { font: '仿宋_GB2312', size: 16, bold: false, lineHeight: 28, indent: 2 },
+        pageNumber: { font: '宋体', size: 14, bold: false }
+      },
+      latinFont: 'Times New Roman',
+      // 关键词加粗：whole=整句加粗 keyword=仅关键词加粗 none=不加粗
+      keywords: { shi: 'whole', yao: 'whole', di: 'none' },
+      // 页码设置
+      pageNumber: { enabled: true, align: 'oddEven', leftSymbol: '—', rightSymbol: '—' },
+      // 清理选项
+      cleanup: { aiSymbols: true, spaces: true, latinFont: true }
+    };
+  }
+
+  function defaultRedhead() {
+    return {
+      organ: 'XX政府文件',            // 发文机关标志示例（红头设置中可直接修改）
+      docNo: 'XX政府〔2027〕XX号',    // 发文字号示例（红头设置中可直接修改）
+      issuer: 'XXX',                  // 签发人示例（可选；清空则不生成签发人）
+      organFont: '方正小标宋简体',
+      organSize: 36,             // 小初
+      organLine: 44,             // 固定行距（磅）
+      organSpacing: 0,           // 字间距（磅）
+      organScale: 100,           // 横向缩放（%）
+      docNoFont: '仿宋_GB2312',
+      docNoSize: 16,             // 三号
+      docNoLine: 28,
+      redLineEnabled: true,      // 红色分隔线
+      redLineWeight: 12,         // 线宽枚举：12=1.5pt
+      blankAfterLine: 2          // 红线后空行数
+    };
+  }
+
+  function defaultState() {
+    return {
+      version: 1,
+      current: TEMPLATE_DEFAULT,
+      custom: {},                 // { 模板名: params }
+      redhead: defaultRedhead()
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 基础工具
+   * ------------------------------------------------------------------ */
+
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+  function str(v) { return v == null ? '' : String(v); }
+  function num(v, def, min, max) {
+    var n = parseFloat(v);
+    if (isNaN(n)) n = def;
+    if (typeof min === 'number' && n < min) n = min;
+    if (typeof max === 'number' && n > max) n = max;
+    return Math.round(n * 100) / 100;
+  }
+  function bool(v, def) {
+    if (v === true || v === 1 || v === '1' || v === 'true' || v === '是') return true;
+    if (v === false || v === 0 || v === '0' || v === 'false' || v === '否') return false;
+    return !!def;
+  }
+  function pickFont(v, def) {
+    var s = str(v).trim();
+    return s || def;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 参数规范化
+   * ------------------------------------------------------------------ */
+
+  function normalizeParams(raw) {
+    var d = defaultParams();
+    raw = isObj(raw) ? raw : {};
+    var out = d;
+
+    var m = isObj(raw.margins) ? raw.margins : {};
+    out.margins = {
+      top: num(m.top, d.margins.top, 0, 15),
+      bottom: num(m.bottom, d.margins.bottom, 0, 15),
+      left: num(m.left, d.margins.left, 0, 15),
+      right: num(m.right, d.margins.right, 0, 15),
+      header: num(m.header, d.margins.header, 0, 15),
+      footer: num(m.footer, d.margins.footer, 0, 15)
+    };
+    out.standardGrid = bool(raw.standardGrid, d.standardGrid);
+    out.fixSemicolon = bool(raw.fixSemicolon, d.fixSemicolon);
+    out.sealCenter = bool(raw.sealCenter, d.sealCenter);
+
+    var f = isObj(raw.fonts) ? raw.fonts : {};
+    ROLE_DEFS.forEach(function (rd) {
+      var k = rd.key, src = isObj(f[k]) ? f[k] : {}, def = d.fonts[k];
+      var item = {
+        font: pickFont(src.font, def.font),
+        size: num(src.size, def.size, 5, 72),
+        bold: bool(src.bold, def.bold)
+      };
+      if (k !== 'pageNumber') {
+        item.lineHeight = num(src.lineHeight, def.lineHeight, 5, 120);
+        item.indent = num(src.indent, def.indent, 0, 10);
+      }
+      out.fonts[k] = item;
+    });
+
+    out.latinFont = pickFont(raw.latinFont, d.latinFont);
+
+    var kw = isObj(raw.keywords) ? raw.keywords : {};
+    var defKeywords = defaultParams().keywords;
+    out.keywords = {};
+    KEYWORD_DEFS.forEach(function (kd) {
+      var mode = str(kw[kd.id]);
+      out.keywords[kd.id] = (mode === 'whole' || mode === 'keyword' || mode === 'none') ? mode : defKeywords[kd.id];
+    });
+
+    var pn = isObj(raw.pageNumber) ? raw.pageNumber : {};
+    var align = str(pn.align || d.pageNumber.align);
+    if (['oddEven', 'center', 'right', 'left'].indexOf(align) < 0) align = d.pageNumber.align;
+    out.pageNumber = {
+      enabled: bool(pn.enabled, d.pageNumber.enabled),
+      align: align,
+      leftSymbol: pn.leftSymbol == null ? d.pageNumber.leftSymbol : str(pn.leftSymbol),
+      rightSymbol: pn.rightSymbol == null ? d.pageNumber.rightSymbol : str(pn.rightSymbol)
+    };
+
+    var c = isObj(raw.cleanup) ? raw.cleanup : {};
+    out.cleanup = {
+      aiSymbols: bool(c.aiSymbols, d.cleanup.aiSymbols),
+      spaces: bool(c.spaces, d.cleanup.spaces),
+      latinFont: bool(c.latinFont, d.cleanup.latinFont)
+    };
+    return out;
+  }
+
+  function normalizeRedhead(raw) {
+    var d = defaultRedhead();
+    raw = isObj(raw) ? raw : {};
+    var out = {
+      // 未提供（undefined / null）时使用示例默认值；显式传空串 "" 表示用户清空，保持为空
+      organ: (raw.organ === undefined || raw.organ === null) ? d.organ : str(raw.organ).trim(),
+      docNo: (raw.docNo === undefined || raw.docNo === null) ? d.docNo : str(raw.docNo).trim(),
+      issuer: (raw.issuer === undefined || raw.issuer === null) ? d.issuer : str(raw.issuer).trim(),
+      organFont: pickFont(raw.organFont, d.organFont),
+      organSize: num(raw.organSize, d.organSize, 10, 96),
+      organLine: num(raw.organLine, d.organLine, 10, 150),
+      organSpacing: num(raw.organSpacing, d.organSpacing, -5, 30),
+      organScale: num(raw.organScale, d.organScale, 50, 200),
+      docNoFont: pickFont(raw.docNoFont, d.docNoFont),
+      docNoSize: num(raw.docNoSize, d.docNoSize, 8, 48),
+      docNoLine: num(raw.docNoLine, d.docNoLine, 8, 100),
+      redLineEnabled: bool(raw.redLineEnabled, d.redLineEnabled),
+      redLineWeight: num(raw.redLineWeight, d.redLineWeight, 2, 48),
+      blankAfterLine: Math.round(num(raw.blankAfterLine, d.blankAfterLine, 0, 10))
+    };
+    return out;
+  }
+
+  function normalizeState(raw) {
+    var out = defaultState();
+    if (!isObj(raw)) return out;
+    if (isObj(raw.custom)) {
+      Object.keys(raw.custom).forEach(function (name) {
+        var nm = str(name).trim();
+        if (!nm || nm === TEMPLATE_DEFAULT) return;
+        out.custom[nm] = normalizeParams(raw.custom[name]);
+      });
+    }
+    if (raw.current === TEMPLATE_DEFAULT || out.custom.hasOwnProperty(raw.current)) {
+      out.current = raw.current;
+    } else {
+      out.current = TEMPLATE_DEFAULT;
+    }
+    out.redhead = normalizeRedhead(raw.redhead);
+    return out;
+  }
+
+  function getActiveParams(state) {
+    state = normalizeState(state);
+    if (state.current !== TEMPLATE_DEFAULT && state.custom[state.current]) {
+      return state.custom[state.current];
+    }
+    return defaultParams();
+  }
+
+  function templateNames(state) {
+    state = normalizeState(state);
+    return [TEMPLATE_DEFAULT].concat(Object.keys(state.custom));
+  }
+
+  function upsertTemplate(state, name, params) {
+    var nm = str(name).trim();
+    if (!nm || nm === TEMPLATE_DEFAULT) throw new Error('模板名称无效（不能使用系统保留名"系统默认"）');
+    state.custom[nm] = normalizeParams(params);
+    state.current = nm;
+    return state;
+  }
+
+  function renameTemplate(state, oldName, newName) {
+    var nn = str(newName).trim();
+    if (!state.custom.hasOwnProperty(oldName)) throw new Error('模板不存在：' + oldName);
+    if (!nn || nn === TEMPLATE_DEFAULT) throw new Error('模板名称无效');
+    if (nn !== oldName && state.custom.hasOwnProperty(nn)) throw new Error('模板名称已存在：' + nn);
+    if (nn === oldName) return state;
+    var rebuilt = {};
+    Object.keys(state.custom).forEach(function (k) {
+      rebuilt[k === oldName ? nn : k] = state.custom[k];
+    });
+    state.custom = rebuilt;
+    if (state.current === oldName) state.current = nn;
+    return state;
+  }
+
+  function deleteTemplate(state, name) {
+    if (name === TEMPLATE_DEFAULT) throw new Error('系统默认模板不能删除');
+    if (!state.custom.hasOwnProperty(name)) return state;
+    delete state.custom[name];
+    if (state.current === name) state.current = TEMPLATE_DEFAULT;
+    return state;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 文本工具
+   * ------------------------------------------------------------------ */
+
+  // 去掉段落结束符 / 软回车 / 表格单元格标记，并修剪首尾空白（含全角空格）
+  function normText(t) {
+    return str(t).replace(/[\r\n\u000b\u0007]/g, '').replace(/^[\s\u3000\u00a0]+|[\s\u3000\u00a0]+$/g, '');
+  }
+
+  // 判断一个数值字号对应的中文字号名
+  function sizeLabel(pt) {
+    for (var i = 0; i < SIZE_OPTIONS.length; i++) {
+      if (Math.abs(SIZES[SIZE_OPTIONS[i]] - pt) < 0.01) return SIZE_OPTIONS[i];
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 红头 / 角色识别
+   * ------------------------------------------------------------------ */
+
+  // 年份可为 19xx/20xx；序号支持数字，也支持 XX / ×× 这类占位写法（如「XX政府〔2027〕XX号」示例）
+  var DOC_NO_RE = /[〔\[【（(]\s*(?:19|20)\d{2}\s*[〕\]】）)]\s*第?\s*(?:\d+|[XxＸ×]{1,6})\s*号/;
+
+  function isDocNo(t) {
+    t = normText(t);
+    return t.length > 0 && t.length <= 40 && DOC_NO_RE.test(t) && !/[。；;，,]/.test(t);
+  }
+
+  function isIssuerLine(t) {
+    return /^签发人\s*[:：]/.test(normText(t));
+  }
+
+  var ORGAN_SUFFIX_RE = /(文件|委员会|人民政府|政府|办公厅|办公室|管理局|监督局|局|厅|部|委|院|署|公司|集团|中心|协会|学会|学校|大学|学院|医院|银行|支部|总支|党委|党组|指挥部|领导小组|联合会|基金会|事务所|研究院|研究所)$/;
+
+  function isOrganLine(t) {
+    t = normText(t);
+    if (t.length < 2 || t.length > 40) return false;
+    if (/[。；;，,！？!?：:]/.test(t)) return false;
+    if (isDocNo(t) || isIssuerLine(t)) return false;
+    if (/^(关于|通知|公告|通报|报告|请示|批复|函|纪要|决定|意见)/.test(t)) return false;
+    return ORGAN_SUFFIX_RE.test(t);
+  }
+
+  // 成文日期（参照 GB/T 9704 与真实公文写法）：
+  //   2026年12月30日 / 2026年12月 / 二〇二六年十二月三十日
+  //   占位待填：XXXX年X月X日、XX年XX月XX日、2026年X月X日
+  //   月日留空待填：2026年　月　日（清理空格后为 2026年月日）
+  var DATE_YEAR = '(?:[0-9０-９]{4}|[XxＸ×]{2,4}|[〇零○ＯO一二三四五六七八九]{2,4})';
+  var DATE_MD = '(?:[0-9０-９]{1,2}|[XxＸ×]{1,2}|[一二三四五六七八九十]{1,3})';
+  var DATE_RE = new RegExp('^' + DATE_YEAR + '\\s*年\\s*' + DATE_MD + '?\\s*月(?:\\s*' + DATE_MD + '?\\s*日)?$');
+
+  function isDateLine(t) {
+    return DATE_RE.test(normText(t));
+  }
+
+  function isNumberedHeading(t) {
+    t = normText(t);
+    return /^[一二三四五六七八九十百零〇]+[、.．]/.test(t) ||
+      /^[（(][一二三四五六七八九十百零〇]+[）)]/.test(t) ||
+      /^\d{1,2}[.．、](?!\d)/.test(t) ||
+      /^[（(]\d{1,2}[）)]/.test(t);
+  }
+
+  function isAddressee(t) {
+    t = normText(t);
+    if (!t || t.length > 80) return false;
+    if (!/[：:]$/.test(t)) return false;
+    if (/(如下|以下)[：:]$/.test(t)) return false;
+    if (/^附件/.test(t)) return false;
+    if (/[。；;！？!?]/.test(t)) return false;
+    if (isNumberedHeading(t)) return false;
+    return true;
+  }
+
+  function isTitleCandidate(t) {
+    t = normText(t);
+    if (t.length < 2 || t.length > 80) return false;
+    if (/[。；;，,！？!?]/.test(t)) return false;
+    if (/[：:]$/.test(t)) return false;
+    if (isDateLine(t) || isDocNo(t)) return false;
+    if (/^附件/.test(t)) return false;
+    if (isNumberedHeading(t)) return false;
+    if (isAddressee(t)) return false;
+    if (/^(说明|目录|正文|附录)$/.test(t)) return false;
+    return true;
+  }
+
+  var SIGNATURE_STOP_RE = /^(特此|以上|妥否|当否|请|附件|抄送|印发|主题词)/;
+
+  function isSignatureLine(t) {
+    t = normText(t);
+    if (t.length < 2 || t.length > 30) return false;
+    if (/[。；;：:，,！？!?]/.test(t)) return false;
+    if (isDateLine(t) || isDocNo(t) || isNumberedHeading(t)) return false;
+    if (SIGNATURE_STOP_RE.test(t)) return false;
+    if (/^(特此通知|特此报告|特此公告|特此函告|特此批复|特此请示)$/.test(t)) return false;
+    return true;
+  }
+
+  function isAttachmentLine(t) {
+    return /^附件\s*\d*\s*[:：]/.test(normText(t)) || /^附件\s*\d+$/.test(normText(t));
+  }
+
+  /**
+   * 识别段落角色。
+   * @param {string[]} texts 每个段落的纯文本
+   * @param {object} [opts]
+   *   - allowTitle {boolean} 是否允许把首个候选段落识别为主标题（默认 true；选中快排若未从文档开头开始则传 false）
+   *   - aligns {number[]} 可选，各段对齐方式（0 左 1 中 2 右 3 两端），用于识别多行居中标题
+   *   - detectRedhead {boolean} 是否在文档开头识别红头（默认 true）
+   * @returns {string[]} roles 取值：empty redOrg redDocNo redIssuer mainTitle addressee h1 h2 h3 attachment body signature date
+   */
+  function classify(texts, opts) {
+    opts = opts || {};
+    var n = texts.length;
+    var t = new Array(n), roles = new Array(n);
+    var i;
+    for (i = 0; i < n; i++) { t[i] = normText(texts[i]); roles[i] = t[i] ? 'body' : 'empty'; }
+
+    var ne = [];
+    for (i = 0; i < n; i++) if (t[i]) ne.push(i);
+    if (!ne.length) return roles;
+
+    var pos = 0;
+
+    // —— 1. 文档开头红头块：发文机关标志 → 发文字号 → 签发人 ——
+    if (opts.detectRedhead !== false) {
+      var first = ne[pos], firstTx = t[first];
+      var nextTx = pos + 1 < ne.length ? t[ne[pos + 1]] : '';
+      var organOk = false;
+      if (isOrganLine(firstTx)) {
+        if (isDocNo(nextTx)) organOk = true;
+        else if (/文件$/.test(firstTx)) organOk = true;
+      }
+      if (organOk) { roles[first] = 'redOrg'; pos++; }
+      if (pos < ne.length && isDocNo(t[ne[pos]])) { roles[ne[pos]] = 'redDocNo'; pos++; }
+      while (pos < ne.length && isIssuerLine(t[ne[pos]])) { roles[ne[pos]] = 'redIssuer'; pos++; }
+      // 红头块内其他居中短行（如联合发文机关多行）不强制处理
+    }
+
+    // —— 2. 主标题 ——
+    var titleIdx = -1;
+    if (opts.allowTitle !== false && pos < ne.length && isTitleCandidate(t[ne[pos]])) {
+      titleIdx = ne[pos];
+      roles[titleIdx] = 'mainTitle';
+      pos++;
+      // 多行居中的标题（对齐为居中且仍像标题）一并识别
+      if (opts.aligns) {
+        while (pos < ne.length) {
+          var ci = ne[pos];
+          if (Number(opts.aligns[ci]) === 1 && isTitleCandidate(t[ci]) && !isAddressee(t[ci])) {
+            roles[ci] = 'mainTitle';
+            pos++;
+          } else break;
+        }
+      }
+    }
+
+    // —— 3. 主送机关（标题后、正文前，以冒号结尾的短段）——
+    if (pos < ne.length && isAddressee(t[ne[pos]])) {
+      roles[ne[pos]] = 'addressee';
+      pos++;
+    }
+
+    // —— 4. 落款（从文末倒推：日期 + 署名）——
+    var sigIdx = -1, dateIdx = -1;
+    var scanned = 0;
+    for (var k = ne.length - 1; k >= 0 && scanned < 6; k--) {
+      var idx = ne[k];
+      if (roles[idx] !== 'body') continue; // 只从未分配角色且非空段落找
+      scanned++;
+      var tx = t[idx];
+      if (dateIdx < 0 && isDateLine(tx)) { roles[idx] = 'date'; dateIdx = idx; continue; }
+      if (dateIdx >= 0 && sigIdx < 0) {
+        if (isSignatureLine(tx)) { roles[idx] = 'signature'; sigIdx = idx; }
+        break; // 日期前只找一段署名
+      }
+    }
+    // 日期必须位于正文之后：若日期出现在标题之前等异常情况则还原
+    if (dateIdx >= 0 && titleIdx >= 0 && dateIdx <= titleIdx) { roles[dateIdx] = 'body'; dateIdx = -1; }
+    if (sigIdx >= 0 && titleIdx >= 0 && sigIdx <= titleIdx) { roles[sigIdx] = 'body'; sigIdx = -1; }
+
+    // —— 5. 剩余段落：标题目录 / 层级标题 / 附件 / 正文 ——
+    for (; pos < ne.length; pos++) {
+      var p = ne[pos];
+      if (roles[p] !== 'body') continue;
+      var s = t[p];
+      if (isAttachmentLine(s)) { roles[p] = 'attachment'; continue; }
+      if (/^[一二三四五六七八九十百零〇]+[、.．]/.test(s)) { roles[p] = 'h1'; continue; }
+      if (/^[（(][一二三四五六七八九十百零〇]+[）)]/.test(s)) { roles[p] = 'h2'; continue; }
+      if (/^\d{1,2}[.．、](?!\d)/.test(s) || /^[（(]\d{1,2}[）)]/.test(s)) { roles[p] = 'h3'; continue; }
+    }
+
+    return roles;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 关键词加粗
+   * ------------------------------------------------------------------ */
+
+  // 把段落按句末标点拆成句子，返回 [{start,end}]
+  function splitSentences(text) {
+    var out = [], start = 0, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      if (ch === '。' || ch === '！' || ch === '？' || ch === '!' || ch === '?' || ch === '；' || ch === ';') {
+        // 句末标点连续（如 "？！"）并入同一句
+        while (i + 1 < text.length && '。！？!?；;'.indexOf(text.charAt(i + 1)) >= 0) i++;
+        out.push({ start: start, end: i + 1 });
+        start = i + 1;
+      }
+    }
+    if (start < text.length) out.push({ start: start, end: text.length });
+    return out;
+  }
+
+  /**
+   * 计算段落中需要加粗的字符范围（下标相对段落纯文本，0 起始，end 不含）。
+   * @param {string} text 段落纯文本（不含段落结束符）
+   * @param {object} keywordModes 如 {shi:'whole',yao:'whole',di:'none'}
+   * @returns {{start:number,end:number}[]}
+   */
+  function findKeywordRanges(text, keywordModes) {
+    text = str(text);
+    if (!text) return [];
+    keywordModes = keywordModes || {};
+    var raw = [];
+    var sents = splitSentences(text);
+
+    KEYWORD_DEFS.forEach(function (kd) {
+      var mode = keywordModes[kd.id] || 'none';
+      if (mode === 'none') return;
+      if (mode === 'whole') {
+        sents.forEach(function (s) {
+          var seg = text.slice(s.start, s.end);
+          if (kd.test.test(seg)) raw.push({ start: s.start, end: s.end });
+        });
+      } else if (mode === 'keyword') {
+        kd.re.lastIndex = 0;
+        var m;
+        while ((m = kd.re.exec(text)) !== null) {
+          raw.push({ start: m.index, end: m.index + m[0].length });
+          if (m[0].length === 0) kd.re.lastIndex++;
+        }
+        kd.re.lastIndex = 0;
+      }
+    });
+
+    if (!raw.length) return [];
+    // 去除首尾空白范围、排序并合并重叠
+    raw.forEach(function (r) {
+      while (r.start < r.end && /\s/.test(text.charAt(r.start))) r.start++;
+      while (r.end > r.start && /\s/.test(text.charAt(r.end - 1))) r.end--;
+    });
+    raw = raw.filter(function (r) { return r.end > r.start; });
+    raw.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
+    var merged = [];
+    raw.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
+      else merged.push({ start: r.start, end: r.end });
+    });
+    return merged;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 清理规则（纯函数；WPS 端用 Find/Replace 实现同样规则，Word 端直接用本函数）
+   * ------------------------------------------------------------------ */
+
+  function cleanText(text, cleanup) {
+    var s = str(text);
+    cleanup = cleanup || {};
+    if (bool(cleanup.aiSymbols, false)) {
+      s = s.replace(/\*+/g, '').replace(/#+/g, '').replace(/-{2,}/g, '');
+    }
+    if (bool(cleanup.spaces, false)) {
+      s = s.replace(/[ \t\u00a0\u3000]+/g, '');
+    }
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 导出
+   * ------------------------------------------------------------------ */
+
+  /**
+   * 标题句内嵌正文的切分：一级/二级/三级标题段若在句号后（或手动换行后）还有正文，
+   * 只把开头的标题句套标题字体，其余部分套回正文字体。
+   * @param {string} raw 段落原始文本（未裁剪，可能带段末 \r 与手动换行 \u000b）
+   * @returns {{headEnd:number, bodyStart:number, bodyEnd:number, bodyText:string}|null}
+   *          整段都是标题（没有句号/换行）或句号后没有正文时返回 null。
+   */
+  function inlineHeadingSplit(raw) {
+    raw = str(raw);
+    var n = raw.length, term = -1, termCh = '';
+    for (var i = 0; i < n; i++) {
+      var ch = raw.charAt(i);
+      if (ch === '。') { term = i; termCh = ch; break; }
+      if (ch === '\r' || ch === '\n' || ch === '\u000b' || ch === '\u000c') { term = i; termCh = ch; break; }
+    }
+    if (term < 0) return null;
+    var headEnd = (termCh === '。') ? term + 1 : term;
+    while (headEnd > 0 && /[\s\u3000\u00a0]/.test(raw.charAt(headEnd - 1))) headEnd--;
+    if (headEnd <= 0) return null;
+    var bodyStart = term + 1;
+    var bodyEnd = n;
+    while (bodyEnd > bodyStart && /[\s\u3000\u00a0\r\n\u000b\u000c]/.test(raw.charAt(bodyEnd - 1))) bodyEnd--;
+    if (bodyEnd <= bodyStart) return null;
+    var bodyText = raw.slice(bodyStart, bodyEnd);
+    if (!/[0-9A-Za-z\u4e00-\u9fa5\uff10-\uff19]/.test(bodyText)) return null;
+    return { headEnd: headEnd, bodyStart: bodyStart, bodyEnd: bodyEnd, bodyText: bodyText };
+  }
+
+  return {
+    SIZES: SIZES,
+    SIZE_OPTIONS: SIZE_OPTIONS,
+    FONT_OPTIONS: FONT_OPTIONS,
+    ROLE_DEFS: ROLE_DEFS,
+    KEYWORD_DEFS: KEYWORD_DEFS,
+    KEYWORD_MODES: KEYWORD_MODES,
+    TEMPLATE_DEFAULT: TEMPLATE_DEFAULT,
+    defaultParams: defaultParams,
+    defaultRedhead: defaultRedhead,
+    defaultState: defaultState,
+    normalizeParams: normalizeParams,
+    normalizeRedhead: normalizeRedhead,
+    normalizeState: normalizeState,
+    getActiveParams: getActiveParams,
+    templateNames: templateNames,
+    upsertTemplate: upsertTemplate,
+    renameTemplate: renameTemplate,
+    deleteTemplate: deleteTemplate,
+    clone: clone,
+    normText: normText,
+    sizeLabel: sizeLabel,
+    isDocNo: isDocNo,
+    isOrganLine: isOrganLine,
+    isIssuerLine: isIssuerLine,
+    isDateLine: isDateLine,
+    isAddressee: isAddressee,
+    isTitleCandidate: isTitleCandidate,
+    classify: classify,
+    splitSentences: splitSentences,
+    findKeywordRanges: findKeywordRanges,
+    cleanText: cleanText,
+    inlineHeadingSplit: inlineHeadingSplit
+  };
+});
+
+</script>
+<script>
+/*
+ * engine-wps.js —— 快排助手 · WPS 文字排版引擎（JSAPI / COM 对象模型）
+ *
+ * 依赖：SXCore（core.js）
+ * 入口：
+ *   SXWps.formatAll(doc, params, state)       全文一键排版
+ *   SXWps.formatSelection(doc, params, state) 选中区域快排
+ *   SXWps.applyRedhead(doc, state)            自动设置红头
+ * 所有对外函数返回 { ok, message, needConfig? }，不主动弹窗（由 ribbon.js 提示）。
+ */
+(function (root) {
+  'use strict';
+
+  var C = root.SXCore;
+
+  /* ---------------- Word / WPS 枚举常量 ---------------- */
+  var wdAlignLeft = 0, wdAlignCenter = 1, wdAlignRight = 2, wdAlignJustify = 3;
+  var wdLineSpaceSingle = 0, wdLineSpaceExactly = 4;
+  var wdColorAutomatic = -16777216, wdColorRed = 255, wdColorBlack = 0;
+  var wdFieldPage = 33;
+  var wdHF_Primary = 1, wdHF_First = 2, wdHF_Even = 3;
+  var wdWithInTable = 12;
+  var wdPaperA4 = 7;
+  var wdLayoutDefault = 0, wdLayoutGrid = 1;
+  var wdLineStyleSingle = 1, wdBorderBottom = -3;
+  var wdSelectionIP = 1;
+  var wdReplaceAll = 2;
+  var wdFindStop = 0;
+
+  /* ---------------- 基础工具 ---------------- */
+
+  function getApp() {
+    try { if (typeof Application !== 'undefined' && Application) return Application; } catch (e) {}
+    try {
+      if (typeof wps !== 'undefined' && wps && typeof wps.WpsApplication === 'function') {
+        var a = wps.WpsApplication();
+        if (a) return a;
+      }
+    } catch (e2) {}
+    return null;
+  }
+
+  function cm(app, v) {
+    var n = parseFloat(v);
+    if (isNaN(n)) n = 0;
+    try { if (app && typeof app.CentimetersToPoints === 'function') return app.CentimetersToPoints(n); } catch (e) {}
+    return n * 28.3465;
+  }
+
+  function errMsg(e) {
+    if (!e) return '未知错误';
+    return e.message ? e.message : String(e);
+  }
+
+  function isInTable(para) {
+    try { if (para.Range.Information(wdWithInTable)) return true; } catch (e) {}
+    try { if (para.Range.Tables && para.Range.Tables.Count > 0) return true; } catch (e2) {}
+    return false;
+  }
+
+  function paraText(para) {
+    try { return C.normText(para.Range.Text); } catch (e) { return ''; }
+  }
+
+  /* ---------------- 字体与段落格式 ---------------- */
+
+  function applyFont(range, fontName, latinName, size, bold, color) {
+    var f;
+    try { f = range.Font; } catch (e) { return; }
+    try { f.NameFarEast = fontName; } catch (e1) {}
+    try { f.NameAscii = latinName; } catch (e2) {}
+    try { f.NameOther = latinName; } catch (e3) {}
+    try { f.Size = size; } catch (e4) {}
+    try { f.Bold = bold ? -1 : 0; } catch (e5) {}
+    try { f.Color = (color == null ? wdColorAutomatic : color); } catch (e6) {}
+  }
+
+  function setLineSpacing(pf, pts) {
+    try { pf.LineSpacingRule = wdLineSpaceExactly; } catch (e) {}
+    try { pf.LineSpacing = pts; } catch (e2) {}
+  }
+
+  function setParaSpacing(pf) {
+    try { pf.SpaceBefore = 0; } catch (e) {}
+    try { pf.SpaceAfter = 0; } catch (e2) {}
+  }
+
+  // 首行缩进（字符）。优先 CharacterUnitFirstLineIndent（真字符），失败退回磅值。
+  function setFirstLineIndent(pf, chars, size) {
+    chars = Number(chars) || 0;
+    if (chars <= 0) {
+      try { pf.FirstLineIndent = 0; } catch (e) {}
+      try { pf.CharacterUnitFirstLineIndent = 0; } catch (e2) {}
+      return;
+    }
+    try {
+      pf.CharacterUnitFirstLineIndent = chars;
+    } catch (e3) {
+      try { pf.FirstLineIndent = chars * size; } catch (e4) {}
+    }
+  }
+
+  function resetParaIndents(pf) {
+    try { pf.LeftIndent = 0; } catch (e) {}
+    try { pf.RightIndent = 0; } catch (e2) {}
+    try { pf.FirstLineIndent = 0; } catch (e3) {}
+    try { pf.CharacterUnitFirstLineIndent = 0; } catch (e4) {}
+    try { pf.CharacterUnitLeftIndent = 0; } catch (e5) {}
+    try { pf.CharacterUnitRightIndent = 0; } catch (e6) {}
+  }
+
+  /* ---------------- 段落角色 → 样式 ---------------- */
+
+  function styleSpecForRole(role, params, state) {
+    var f = params.fonts;
+    var latin = params.cleanup.latinFont ? params.latinFont : null;
+    var rh = (state && state.redhead) || C.defaultRedhead();
+    switch (role) {
+      case 'redOrg':
+        return { font: rh.organFont, latin: rh.organFont, size: rh.organSize, bold: false, color: wdColorRed,
+          line: rh.organLine, indent: 0, align: wdAlignCenter, spacing: rh.organSpacing, scale: rh.organScale };
+      case 'redDocNo':
+        return { font: rh.docNoFont, latin: latin || rh.docNoFont, size: rh.docNoSize, bold: false, color: wdColorAutomatic,
+          line: rh.docNoLine, indent: 0, align: wdAlignCenter };
+      case 'redIssuer':
+        return { font: f.h2.font, latin: latin || f.h2.font, size: f.h2.size, bold: false, color: wdColorAutomatic,
+          line: f.body.lineHeight, indent: 0, align: wdAlignRight };
+      case 'mainTitle':
+        return { font: f.mainTitle.font, latin: latin || f.mainTitle.font, size: f.mainTitle.size, bold: f.mainTitle.bold,
+          color: wdColorAutomatic, line: f.mainTitle.lineHeight, indent: 0, align: wdAlignCenter };
+      case 'h1':
+        return { font: f.h1.font, latin: latin || f.h1.font, size: f.h1.size, bold: f.h1.bold,
+          color: wdColorAutomatic, line: f.h1.lineHeight, indent: f.h1.indent, align: wdAlignJustify };
+      case 'h2':
+        return { font: f.h2.font, latin: latin || f.h2.font, size: f.h2.size, bold: f.h2.bold,
+          color: wdColorAutomatic, line: f.h2.lineHeight, indent: f.h2.indent, align: wdAlignJustify };
+      case 'h3':
+        return { font: f.h3.font, latin: latin || f.h3.font, size: f.h3.size, bold: f.h3.bold,
+          color: wdColorAutomatic, line: f.h3.lineHeight, indent: f.h3.indent, align: wdAlignJustify };
+      case 'addressee':
+        return { font: f.h2.font, latin: latin || f.h2.font, size: f.h2.size, bold: false,
+          color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignJustify };
+      case 'attachment':
+        return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: false,
+          color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignLeft };
+      // 落款署名与成文日期：仿宋三号、右对齐、右空二字（与真实公文样本一致：w:ind w:right="640" = 2×16pt）
+      case 'signature':
+        if (params.sealCenter) {
+          return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: false,
+            color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignCenter };
+        }
+        return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: false,
+          color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignRight, rightChars: 2 };
+      case 'date':
+        if (params.sealCenter) {
+          return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: false,
+            color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignCenter };
+        }
+        return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: false,
+          color: wdColorAutomatic, line: f.body.lineHeight, indent: 0, align: wdAlignRight, rightChars: 2 };
+      case 'body':
+      default:
+        return { font: f.body.font, latin: latin || f.body.font, size: f.body.size, bold: f.body.bold,
+          color: wdColorAutomatic, line: f.body.lineHeight, indent: f.body.indent, align: wdAlignJustify };
+    }
+  }
+
+  function applyRoleToParagraph(para, role, params, state) {
+    var spec = styleSpecForRole(role, params, state);
+    var pf = para.Format;
+    applyFont(para.Range, spec.font, spec.latin, spec.size, spec.bold, spec.color);
+    if (spec.spacing != null || spec.scale != null) {
+      try { if (spec.spacing != null) para.Range.Font.Spacing = spec.spacing; } catch (e0) {}
+      try { if (spec.scale != null) para.Range.Font.Scaling = spec.scale; } catch (e1) {}
+    }
+    resetParaIndents(pf);
+    try { pf.Alignment = spec.align; } catch (e2) {}
+    setLineSpacing(pf, spec.line);
+    setParaSpacing(pf);
+    if (spec.align === wdAlignCenter || spec.align === wdAlignRight) {
+      // 居中/右对齐段落不需要首行缩进
+    } else {
+      setFirstLineIndent(pf, spec.indent, spec.size);
+    }
+    if (spec.rightChars) {
+      try { pf.RightIndent = spec.size * spec.rightChars; } catch (e3) {}
+    }
+  }
+
+  /* ---------------- 清理（查找替换） ---------------- */
+
+  function findReplace(range, findText, replaceText, wildcards) {
+    try {
+      var f = range.Find;
+      try { f.ClearFormatting(); } catch (e0) {}
+      try { f.Replacement.ClearFormatting(); } catch (e1) {}
+      f.Execute(findText, false, false, !!wildcards, false, false, true, wdFindStop, false, replaceText, wdReplaceAll);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function runCleanup(getRange, params) {
+    var c = params.cleanup || {};
+    if (c.aiSymbols) {
+      findReplace(getRange(), '#', '', false);
+      findReplace(getRange(), '*', '', false);
+      findReplace(getRange(), '-{2,}', '', true);
+    }
+    if (c.spaces) {
+      findReplace(getRange(), ' ', '', false);
+      findReplace(getRange(), '\u3000', '', false);
+    }
+    if (params.fixSemicolon) {
+      // 修正分号：把「。二是 / ，三是」这类句读改为「；二是」
+      findReplace(getRange(), '。([一二三四五六七八九十]是)', '；\\1', true);
+      findReplace(getRange(), '，([一二三四五六七八九十]是)', '；\\1', true);
+      findReplace(getRange(), '。([一二三四五六七八九十]要)', '；\\1', true);
+      findReplace(getRange(), '，([一二三四五六七八九十]要)', '；\\1', true);
+    }
+  }
+
+  /* ---------------- 关键词加粗 ---------------- */
+
+  function applyKeywordBold(doc, items, params) {
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.role === 'empty' || it.role === 'mainTitle' || it.role === 'redOrg' || it.role === 'redDocNo' ||
+          it.role === 'redIssuer' || it.role === 'date' || it.role === 'signature' || it.role === 'attachment') continue;
+      var ranges = C.findKeywordRanges(it.text, params.keywords);
+      if (!ranges.length) continue;
+      for (var j = 0; j < ranges.length; j++) {
+        try {
+          var r = doc.Range(it.start + ranges[j].start, it.start + ranges[j].end);
+          r.Font.Bold = -1;
+        } catch (e) { /* 单个加粗失败不影响其它 */ }
+      }
+    }
+  }
+
+  /* ---------------- 页面设置 / 页码 ---------------- */
+
+  function setupPages(doc, app, params) {
+    var secs = doc.Sections;
+    for (var i = 1; i <= secs.Count; i++) {
+      try {
+        var sec = secs.Item(i);
+        var ps = sec.PageSetup;
+        try { ps.PaperSize = wdPaperA4; } catch (e3) {}
+        ps.TopMargin = cm(app, params.margins.top);
+        ps.BottomMargin = cm(app, params.margins.bottom);
+        ps.LeftMargin = cm(app, params.margins.left);
+        ps.RightMargin = cm(app, params.margins.right);
+        try { ps.HeaderDistance = cm(app, params.margins.header); } catch (e1) {}
+        try { ps.FooterDistance = cm(app, params.margins.footer); } catch (e2) {}
+        if (params.standardGrid) {
+          try {
+            ps.LayoutMode = wdLayoutGrid;
+            ps.LinesPage = 22;
+            ps.CharsLine = 28;
+          } catch (e4) {}
+        }
+      } catch (eSec) { /* 单节失败继续 */ }
+    }
+  }
+
+  function buildFooter(ft, align, cfg, params, oddEven, isOdd) {
+    var fontCfg = params.fonts.pageNumber;
+    var fontName = fontCfg.font;
+    var size = fontCfg.size;
+    var pre = cfg.leftSymbol ? (cfg.leftSymbol + ' ') : '';
+    var post = cfg.rightSymbol ? (' ' + cfg.rightSymbol) : '';
+    try { ft.PageNumbers.NumberStyle = 0; } catch (e0) {}
+    try { ft.Range.Text = ''; } catch (e1) {}
+    try {
+      if (ft.Shapes && ft.Shapes.Count > 0) {
+        for (var s = ft.Shapes.Count; s >= 1; s--) {
+          try { ft.Shapes.Item(s).Delete(); } catch (eShape) {}
+        }
+      }
+    } catch (e2) {}
+
+    try {
+      var r = ft.Range;
+      r.Text = pre + '0' + post;
+      try {
+        var fr = ft.Range;
+        var base = fr.Start;
+        fr.Start = base + pre.length;
+        fr.End = base + pre.length + 1;
+        // 第三个参数传空串：WPS 自动生成 " PAGE "
+        fr.Fields.Add(fr, wdFieldPage, '', false);
+      } catch (eField) {
+        try {
+          ft.Range.Text = '';
+          ft.PageNumbers.Add(align === wdAlignRight ? 2 : (align === wdAlignCenter ? 1 : 0), true);
+        } catch (eFallback) {}
+      }
+    } catch (eText) {}
+
+    try { ft.PageNumbers.NumberStyle = 0; } catch (e3) {}
+
+    try {
+      var f = ft.Range.Font;
+      try { f.NameFarEast = fontName; } catch (e4) {}
+      try { f.NameAscii = fontName; } catch (e5) {}
+      try { f.NameOther = fontName; } catch (e6) {}
+      try { f.Size = size; } catch (e7) {}
+      try { f.Bold = fontCfg.bold ? -1 : 0; } catch (e8) {}
+      try { f.Color = wdColorAutomatic; } catch (e9) {}
+    } catch (e10) {}
+
+    try {
+      var pf = ft.Range.ParagraphFormat;
+      pf.Alignment = align;
+      try { pf.FirstLineIndent = 0; } catch (e11) {}
+      try { pf.CharacterUnitFirstLineIndent = 0; } catch (e12) {}
+      try { pf.RightIndent = 0; pf.LeftIndent = 0; } catch (e13) {}
+      if (oddEven) {
+        try { pf.RightIndent = isOdd ? size * 1 : 0; } catch (e14) {}
+        try { pf.LeftIndent = isOdd ? 0 : size * 1; } catch (e15) {}
+      } else if (align === wdAlignRight) {
+        try { pf.RightIndent = size * 1; } catch (e16) {}
+      } else if (align === wdAlignLeft) {
+        try { pf.LeftIndent = size * 1; } catch (e17) {}
+      }
+      try { pf.SpaceBefore = 0; pf.SpaceAfter = 0; } catch (e18) {}
+      try { pf.LineSpacingRule = wdLineSpaceSingle; } catch (e19) {}
+    } catch (e20) {}
+  }
+
+  function setupPageNumbers(doc, params) {
+    var cfg = params.pageNumber;
+    if (!cfg.enabled) return;
+    var oddEven = cfg.align === 'oddEven';
+    var secs = doc.Sections;
+    for (var i = 1; i <= secs.Count; i++) {
+      try {
+        var sec = secs.Item(i);
+        var ps = sec.PageSetup;
+        try { ps.OddAndEvenPagesHeaderFooter = oddEven; } catch (e0) {}
+        try { ps.DifferentFirstPageHeaderFooter = false; } catch (e1) {}
+        for (var fk = 1; fk <= 3; fk++) {
+          try { sec.Footers.Item(fk).PageNumbers.NumberStyle = 0; } catch (eNS) {}
+        }
+        if (i > 1) {
+          try { sec.Footers.Item(wdHF_Primary).LinkToPrevious = false; } catch (eL1) {}
+          try { sec.Footers.Item(wdHF_Even).LinkToPrevious = false; } catch (eL2) {}
+        }
+        if (oddEven) {
+          buildFooter(sec.Footers.Item(wdHF_Primary), wdAlignRight, cfg, params, true, true);
+          buildFooter(sec.Footers.Item(wdHF_Even), wdAlignLeft, cfg, params, true, false);
+        } else {
+          var align = cfg.align === 'center' ? wdAlignCenter : (cfg.align === 'right' ? wdAlignRight : wdAlignLeft);
+          buildFooter(sec.Footers.Item(wdHF_Primary), align, cfg, params, false, true);
+        }
+        try { sec.Footers.Item(wdHF_First).Range.Text = ''; } catch (eFirst) {}
+      } catch (eSec) {}
+    }
+  }
+
+  /* ---------------- 快照：读取段落文本 / 对齐 / 起始位置 ---------------- */
+
+  function snapshotParagraphs(paras) {
+    var list = [], n = 0;
+    try { n = paras.Count; } catch (e) { return list; }
+    for (var i = 1; i <= n; i++) {
+      var p, text = '', align = null, start = 0, inTable = false;
+      try { p = paras.Item(i); } catch (e1) { continue; }
+      text = paraText(p);
+      try { align = p.Format.Alignment; } catch (e2) {}
+      try { start = p.Range.Start; } catch (e3) {}
+      inTable = isInTable(p);
+      var raw = '';
+      try { raw = String(p.Range.Text == null ? '' : p.Range.Text); } catch (e4) {}
+      list.push({ idx: i, para: p, text: text, raw: raw, align: align, start: start, inTable: inTable });
+    }
+    return list;
+  }
+
+  var HEADING_ROLES = { h1: 1, h2: 1, h3: 1 };
+
+  function formatParagraphList(doc, items, allowTitle, params, state) {
+    // 角色识别：表格内段落单独标记并跳过
+    var texts = items.map(function (it) { return it.text; });
+    var aligns = items.map(function (it) { return it.align; });
+    var roles = C.classify(texts, { allowTitle: allowTitle, aligns: aligns });
+    var kwTargets = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var role = roles[i];
+      if (it.inTable) {
+        it.role = 'tbl';
+        continue;
+      }
+      it.role = role;
+      if (role === 'empty') continue;
+      try {
+        applyRoleToParagraph(it.para, role, params, state);
+        var split = null;
+        if (HEADING_ROLES[role] && it.raw) {
+          try { split = C.inlineHeadingSplit(it.raw); } catch (eSplit) { split = null; }
+        }
+        if (split) {
+          // 标题句内嵌正文：句号（或手动换行）之后的部分恢复为正文字体，关键词加粗只作用于这段正文
+          var bspec = styleSpecForRole('body', params, state);
+          var bodyRange = doc.Range(it.start + split.bodyStart, it.start + split.bodyEnd);
+          applyFont(bodyRange, bspec.font, bspec.latin, bspec.size, bspec.bold, bspec.color);
+          kwTargets.push({ start: it.start + split.bodyStart, role: 'body', text: split.bodyText });
+        } else {
+          kwTargets.push({ start: it.start, role: role, text: it.text });
+        }
+      } catch (e) {
+        // 单段失败不中断整个排版
+        if (typeof console !== 'undefined' && console.warn) console.warn('段落排版失败', it.idx, e);
+      }
+    }
+    applyKeywordBold(doc, kwTargets, params);
+    return roles;
+  }
+
+  /* ---------------- 对外：一键排版 / 选中快排 ---------------- */
+
+  function beginUndo(app, name) {
+    try {
+      if (app.UndoRecord && typeof app.UndoRecord.StartCustomRecord === 'function') {
+        app.UndoRecord.StartCustomRecord(name);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function endUndo(app, started) {
+    if (!started) return;
+    try { app.UndoRecord.EndCustomRecord(); } catch (e) {}
+  }
+
+  function formatAll(doc, params, state) {
+    var app = getApp();
+    if (!app || !doc) return { ok: false, message: '未找到打开的 WPS 文字文档。' };
+    params = C.normalizeParams(params);
+    state = C.normalizeState(state);
+    var undo = beginUndo(app, '一键排版');
+    try {
+      runCleanup(function () { return doc.Content; }, params);
+      var items = snapshotParagraphs(doc.Paragraphs);
+      formatParagraphList(doc, items, true, params, state);
+      setupPages(doc, app, params);
+      setupPageNumbers(doc, params);
+      return { ok: true, message: '排版完成' };
+    } catch (e) {
+      return { ok: false, message: '排版出错：' + errMsg(e) };
+    } finally {
+      endUndo(app, undo);
+    }
+  }
+
+  function formatSelection(doc, params, state) {
+    var app = getApp();
+    if (!app || !doc) return { ok: false, message: '未找到打开的 WPS 文字文档。' };
+    params = C.normalizeParams(params);
+    state = C.normalizeState(state);
+    var sel;
+    try { sel = app.Selection; } catch (e) { sel = null; }
+    var selType = 0;
+    try { selType = sel.Type; } catch (e1) {}
+    if (!sel || selType === wdSelectionIP) {
+      return { ok: false, message: '请先用鼠标选中需要快排的文字区域，再点击「选中快排」。' };
+    }
+    var undo = beginUndo(app, '选中快排');
+    try {
+      runCleanup(function () { return app.Selection.Range; }, params);
+      var selParas = app.Selection.Range.Paragraphs;
+      var items = snapshotParagraphs(selParas);
+      if (!items.length) return { ok: false, message: '未选中有效段落。' };
+      // 仅当选区起始段落就是文档首个非空段落时，才允许把首段识别为主标题
+      var allowTitle = false;
+      try {
+        var firstDocStart = -1;
+        var allParas = doc.Paragraphs;
+        for (var i = 1; i <= allParas.Count; i++) {
+          var t = paraText(allParas.Item(i));
+          if (t) { firstDocStart = allParas.Item(i).Range.Start; break; }
+        }
+        if (firstDocStart >= 0 && items[0].start <= firstDocStart) allowTitle = true;
+      } catch (e2) {}
+      formatParagraphList(doc, items, allowTitle, params, state);
+      return { ok: true, message: '选中区域排版完成' };
+    } catch (e) {
+      return { ok: false, message: '选中快排出错：' + errMsg(e) };
+    } finally {
+      endUndo(app, undo);
+    }
+  }
+
+  /* ---------------- 红头：样式 ---------------- */
+
+  function applyRedLineBorder(para) {
+    try {
+      var borders = para.Format.Borders;
+      try { borders.Enable = 1; } catch (e0) { try { borders.Enable(true); } catch (e0b) {} }
+      var bottom = borders.Item(wdBorderBottom);
+      bottom.LineStyle = wdLineStyleSingle;
+      bottom.LineWidth = state_redWeight;
+      bottom.Color = wdColorRed;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // 因 borders.Item 调用需要线宽，单独封装（避免闭包变量）
+  var state_redWeight = 12;
+  function styleRedLineParagraph(para, cfg) {
+    state_redWeight = cfg.redLineWeight || 12;
+    var pf = para.Format;
+    try { pf.Alignment = wdAlignCenter; } catch (e) {}
+    resetParaIndents(pf);
+    setLineSpacing(pf, 8);
+    setParaSpacing(pf);
+    try { para.Range.Font.Size = 1; } catch (e2) {}
+    if (cfg.redLineEnabled) {
+      if (!applyRedLineBorder(para)) {
+        // 边框 API 不可用：降级为红色全角横线字符
+        try {
+          para.Range.Text = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+          para.Range.Font.Color = wdColorRed;
+          para.Range.Font.Size = 10;
+        } catch (e3) {}
+      }
+    }
+  }
+
+  function styleRedOrgan(para, cfg) {
+    var pf = para.Format;
+    applyFont(para.Range, cfg.organFont, cfg.organFont, cfg.organSize, false, wdColorRed);
+    try { para.Range.Font.Spacing = cfg.organSpacing; } catch (e0) {}
+    try { para.Range.Font.Scaling = cfg.organScale; } catch (e1) {}
+    resetParaIndents(pf);
+    try { pf.Alignment = wdAlignCenter; } catch (e2) {}
+    setLineSpacing(pf, cfg.organLine);
+    setParaSpacing(pf);
+    try { pf.SpaceBefore = 24; } catch (e4) {}
+  }
+
+  function styleRedDocNo(para, cfg, params) {
+    var pf = para.Format;
+    var latin = params.cleanup.latinFont ? params.latinFont : cfg.docNoFont;
+    applyFont(para.Range, cfg.docNoFont, latin, cfg.docNoSize, false, wdColorBlack);
+    resetParaIndents(pf);
+    try { pf.Alignment = wdAlignCenter; } catch (e) {}
+    setLineSpacing(pf, cfg.docNoLine);
+    setParaSpacing(pf);
+  }
+
+  function styleRedIssuer(para, cfg, params) {
+    var pf = para.Format;
+    var h2 = params.fonts.h2;
+    var latin = params.cleanup.latinFont ? params.latinFont : h2.font;
+    applyFont(para.Range, h2.font, latin, h2.size, false, wdColorBlack);
+    resetParaIndents(pf);
+    try { pf.Alignment = wdAlignRight; } catch (e) {}
+    setLineSpacing(pf, params.fonts.body.lineHeight);
+    setParaSpacing(pf);
+  }
+
+  /* ---------------- 红头：自动设置 ---------------- */
+
+  function applyRedhead(doc, state) {
+    var app = getApp();
+    if (!app || !doc) return { ok: false, message: '未找到打开的 WPS 文字文档。' };
+    state = C.normalizeState(state);
+    var cfg = state.redhead;
+    var params = C.getActiveParams(state);
+    if (!cfg.organ && !cfg.docNo) {
+      return { ok: false, needConfig: true, message: '请先在「红头设置」中填写发文机关标志或发文字号。' };
+    }
+    var undo = beginUndo(app, '自动红头');
+    try {
+      // 取开头最多 6 个非空段落
+      var paras = doc.Paragraphs;
+      var top = [];
+      for (var i = 1; i <= paras.Count && top.length < 6; i++) {
+        var p = paras.Item(i);
+        if (isInTable(p)) continue;
+        var tx = paraText(p);
+        if (!tx) continue;
+        top.push({ index: i, para: p, text: tx });
+      }
+      if (!top.length) {
+        // 空文档：直接插入完整红头块
+        insertRedheadBlock(doc, cfg, params);
+        return { ok: true, message: '已生成红头。' };
+      }
+
+      // 识别已有红头要素（只看前 4 个非空段）
+      var organItem = null, docNoItem = null, issuerItem = null;
+      for (var k = 0; k < top.length && k < 4; k++) {
+        var it = top[k];
+        if (!docNoItem && (isDocNoText(it.text) || (cfg.docNo && it.text === cfg.docNo))) {
+          docNoItem = it;
+        } else if (!organItem && (isOrganText(it.text) || (cfg.organ && it.text === cfg.organ))) {
+          organItem = it;
+        } else if (!issuerItem && /^签发人\s*[:：]/.test(it.text)) {
+          issuerItem = it;
+        }
+      }
+
+      if (organItem || docNoItem) {
+        // 已有红头要素：就地套用红头样式（幂等，不重复插入）
+        if (organItem) styleRedOrgan(organItem.para, cfg);
+        if (docNoItem) styleRedDocNo(docNoItem.para, cfg, params);
+        if (issuerItem) styleRedIssuer(issuerItem.para, cfg, params);
+        // 最后一个红头要素的下一段若为空段落，则视为红色分隔线
+        var lastIdx = 0;
+        if (organItem) lastIdx = Math.max(lastIdx, organItem.index);
+        if (docNoItem) lastIdx = Math.max(lastIdx, docNoItem.index);
+        if (issuerItem) lastIdx = Math.max(lastIdx, issuerItem.index);
+        try {
+          if (lastIdx > 0 && lastIdx < paras.Count) {
+            var nextP = paras.Item(lastIdx + 1);
+            if (cfg.redLineEnabled && !paraText(nextP) && !isInTable(nextP)) {
+              styleRedLineParagraph(nextP, cfg);
+            }
+          }
+        } catch (eLine) {}
+        return { ok: true, message: '已按当前红头模板设置红头。' };
+      }
+
+      // 没有已有红头：在文首插入
+      insertRedheadBlock(doc, cfg, params);
+      return { ok: true, message: '已在文首生成红头。' };
+    } catch (e) {
+      return { ok: false, message: '设置红头出错：' + errMsg(e) };
+    } finally {
+      endUndo(app, undo);
+    }
+  }
+
+  function isDocNoText(t) { return C.isDocNo(t); }
+  function isOrganText(t) {
+    t = C.normText(t);
+    if (!t || t.length > 40) return false;
+    if (/[。；;，,！？!?：:]/.test(t)) return false;
+    return C.isOrganLine(t) || /文件$/.test(t);
+  }
+
+  function insertRedheadBlock(doc, cfg, params) {
+    var lines = [];
+    var marks = { organ: -1, docNo: -1, issuer: -1, redLine: -1, blanks: [] };
+    if (cfg.organ) { marks.organ = lines.length; lines.push(cfg.organ); }
+    if (cfg.docNo) { marks.docNo = lines.length; lines.push(cfg.docNo); }
+    if (cfg.issuer) { marks.issuer = lines.length; lines.push(/^签发人/.test(cfg.issuer) ? cfg.issuer : ('签发人：' + cfg.issuer)); }
+    if (cfg.redLineEnabled) { marks.redLine = lines.length; lines.push(''); }
+    var blanks = parseInt(cfg.blankAfterLine, 10) || 0;
+    for (var b = 0; b < blanks; b++) { marks.blanks.push(lines.length); lines.push(''); }
+
+    var block = lines.join('\r') + '\r';
+    var r = doc.Range(0, 0);
+    r.Text = block;
+
+    var paras = doc.Paragraphs;
+    if (marks.organ >= 0) styleRedOrgan(paras.Item(marks.organ + 1), cfg);
+    if (marks.docNo >= 0) styleRedDocNo(paras.Item(marks.docNo + 1), cfg, params);
+    if (marks.issuer >= 0) styleRedIssuer(paras.Item(marks.issuer + 1), cfg, params);
+    if (marks.redLine >= 0) styleRedLineParagraph(paras.Item(marks.redLine + 1), cfg);
+    var body = params.fonts.body;
+    for (var i = 0; i < marks.blanks.length; i++) {
+      try {
+        var bp = paras.Item(marks.blanks[i] + 1);
+        var pf = bp.Format;
+        resetParaIndents(pf);
+        setLineSpacing(pf, body.lineHeight);
+        setParaSpacing(pf);
+        bp.Range.Font.Size = body.size;
+      } catch (eBlank) {}
+    }
+  }
+
+  /* ---------------- 导出 ---------------- */
+
+  root.SXWps = {
+    formatAll: formatAll,
+    formatSelection: formatSelection,
+    applyRedhead: applyRedhead,
+    getApp: getApp,
+    // 暴露给测试用
+    _internal: {
+      findReplace: findReplace,
+      buildFooter: buildFooter,
+      styleSpecForRole: styleSpecForRole,
+      isOrganText: isOrganText
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/*
+ * dialog.js —— 一键排版自定义参数设置（弹窗逻辑，WPS 弹窗 / Word 任务窗格共用）
+ *
+ * 宿主通信：
+ *   - WPS：直接使用 window.Application.FileSystem 读写 kuaipai_config.json；
+ *          不可用时经 window.opener.SX_HOST_* 交给主加载项；再退化为 localStorage。
+ *   - Word：页面预先注入 window.SXBridge（load/save/applyRedhead/applyLayout）。
+ *   - 普通浏览器：localStorage 演示模式。
+ */
+(function () {
+  'use strict';
+
+  var C = window.SXCore;
+  var CONFIG_FILE = 'kuaipai_config.json';
+  var LS_KEY = 'kuaipai_config_v1';
+  var LOCAL_SERVER_ORIGIN = /^http://////(127//.0//.0//.1|localhost):38471$/i;
+
+  function isLocalServerPage() {
+    try { return LOCAL_SERVER_ORIGIN.test(String(location.origin || '')); } catch (e) { return false; }
+  }
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = null;
+  var selectedName = C.TEMPLATE_DEFAULT;
+  var modalResolver = null;
+  var toastTimer = null;
+
+  /* ================= 宿主桥 ================= */
+
+  function wpsApp() {
+    try { if (typeof Application !== 'undefined' && Application) return Application; } catch (e) {}
+    try { if (window.opener && window.opener.Application) return window.opener.Application; } catch (e2) {}
+    return null;
+  }
+
+  function fsRead(name) {
+    var app = wpsApp();
+    if (!app || !app.FileSystem) return null;
+    var names = ['readFileString', 'readTextFile', 'readFileAsText'];
+    for (var i = 0; i < names.length; i++) {
+      try {
+        if (typeof app.FileSystem[names[i]] === 'function') {
+          var t = app.FileSystem[names[i]](name);
+          return (t != null && t !== '') ? String(t) : null;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function fsWrite(name, text) {
+    var app = wpsApp();
+    if (!app || !app.FileSystem) return false;
+    var names = ['writeFileString', 'writeTextFile', 'writeFileAsText'];
+    for (var i = 0; i < names.length; i++) {
+      try {
+        if (typeof app.FileSystem[names[i]] === 'function') {
+          app.FileSystem[names[i]](name, text);
+          return true;
+        }
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  var Host = {
+    isExternal: function () { return !!(window.SXBridge && typeof window.SXBridge === 'object'); },
+
+    load: function () {
+      if (this.isExternal() && typeof window.SXBridge.loadState === 'function') {
+        try { return C.normalizeState(window.SXBridge.loadState()); } catch (e) {}
+      }
+      var raw = null;
+      if (isLocalServerPage()) {
+        try {
+          var x = new XMLHttpRequest();
+          x.open('GET', '/api/config', false);
+          x.send(null);
+          if (x.status === 200 && x.responseText && x.responseText.length > 2) raw = x.responseText;
+        } catch (eHttp) {}
+      }
+      if (!raw) raw = fsRead(CONFIG_FILE);
+      if (!raw) {
+        try {
+          if (window.opener && typeof window.opener.SX_HOST_LoadStateJSON === 'function') {
+            raw = window.opener.SX_HOST_LoadStateJSON();
+          }
+        } catch (e2) {}
+      }
+      if (!raw) {
+        try { raw = window.localStorage ? window.localStorage.getItem(LS_KEY) : null; } catch (e3) {}
+      }
+      var obj = null;
+      if (raw) { try { obj = JSON.parse(raw); } catch (e4) {} }
+      return C.normalizeState(obj);
+    },
+
+    save: function (st) {
+      if (this.isExternal() && typeof window.SXBridge.saveState === 'function') {
+        try { return window.SXBridge.saveState(C.normalizeState(st)) !== false; } catch (e) {}
+      }
+      var text = JSON.stringify(C.normalizeState(st), null, 1);
+      var ok = false;
+      if (isLocalServerPage()) {
+        try {
+          var x = new XMLHttpRequest();
+          x.open('POST', '/api/config', false);
+          x.setRequestHeader('Content-Type', 'text/plain; charset=utf-8');
+          x.send(text);
+          ok = (x.status === 200);
+        } catch (ePost) { ok = false; }
+      }
+      if (!ok) ok = fsWrite(CONFIG_FILE, text);
+      if (!ok) {
+        try {
+          if (window.opener && typeof window.opener.SX_HOST_SaveStateJSON === 'function') {
+            var r = JSON.parse(window.opener.SX_HOST_SaveStateJSON(text));
+            ok = !!(r && r.ok !== false);
+          }
+        } catch (e2) {}
+      }
+      var wroteLS = false;
+      try { if (window.localStorage) { window.localStorage.setItem(LS_KEY, text); wroteLS = true; } } catch (e3) {}
+      // 普通浏览器演示模式：localStorage 就是主存储
+      if (!ok && wroteLS && !wpsApp() && !window.opener) ok = true;
+      return ok;
+    },
+
+    applyRedhead: function () {
+      if (this.isExternal() && typeof window.SXBridge.applyRedhead === 'function') {
+        try { return window.SXBridge.applyRedhead() || null; } catch (e) {}
+      }
+      // 弹窗页拥有独立的 WPS 对象模型：直接在本页执行红头引擎
+      try {
+        var app = wpsApp();
+        if (app && window.SXWps && app.ActiveDocument) {
+          var res = window.SXWps.applyRedhead(app.ActiveDocument, state);
+          if (res) return res;
+        }
+      } catch (eDirect) {}
+      try {
+        if (window.opener && typeof window.opener.SX_HOST_ApplyRedhead === 'function') {
+          return JSON.parse(window.opener.SX_HOST_ApplyRedhead());
+        }
+      } catch (e2) {}
+      return null;
+    },
+
+    close: function () {
+      try { window.close(); } catch (e) {}
+    }
+  };
+
+  /* ================= 通用 UI ================= */
+
+  function toast(msg, ms) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2300);
+  }
+
+  function openModal(opts) {
+    return new Promise(function (resolve) {
+      modalResolver = resolve;
+      $('modalTitle').textContent = opts.title || '提示';
+      $('modalMsg').textContent = opts.message || '';
+      var input = $('modalInput');
+      if (opts.input) {
+        input.classList.remove('hidden');
+        input.value = opts.defaultValue || '';
+        $('modalMsg').classList.add('hidden');
+      } else {
+        input.classList.add('hidden');
+        $('modalMsg').classList.remove('hidden');
+      }
+      $('modalOk').textContent = opts.okText || '确定';
+      $('modalOk').classList.toggle('danger', !!opts.danger);
+      $('modalMask').classList.remove('hidden');
+      setTimeout(function () {
+        if (opts.input) { try { input.focus(); input.select(); } catch (e) {} }
+        else { try { $('modalOk').focus(); } catch (e2) {} }
+      }, 30);
+    });
+  }
+
+  function closeModal(result) {
+    $('modalMask').classList.add('hidden');
+    var r = modalResolver;
+    modalResolver = null;
+    if (r) r(result);
+  }
+
+  function askInput(title, message, defaultValue) {
+    return openModal({ title: title, message: message, input: true, defaultValue: defaultValue || '', okText: '确定' });
+  }
+
+  function askConfirm(title, message, okText) {
+    return openModal({ title: title, message: message, input: false, okText: okText || '确定', danger: true });
+  }
+
+  /* ================= 选项与表格构建 ================= */
+
+  function fillFontSelect(sel, current) {
+    var list = C.FONT_OPTIONS.slice();
+    if (current && list.indexOf(current) < 0) list.unshift(current);
+    sel.innerHTML = '';
+    list.forEach(function (f) {
+      var o = document.createElement('option');
+      o.value = f; o.textContent = f;
+      sel.appendChild(o);
+    });
+    if (current) sel.value = current;
+  }
+
+  function fillSizeSelect(sel, currentPt) {
+    sel.innerHTML = '';
+    var found = false;
+    C.SIZE_OPTIONS.forEach(function (name) {
+      var pt = C.SIZES[name];
+      var o = document.createElement('option');
+      o.value = String(pt);
+      o.textContent = name;
+      o.title = name + ' · ' + pt + ' 磅';
+      if (Math.abs(pt - currentPt) < 0.01) { o.selected = true; found = true; }
+      sel.appendChild(o);
+    });
+    if (!found && currentPt) {
+      var o2 = document.createElement('option');
+      o2.value = String(currentPt); o2.textContent = currentPt + '磅';
+      o2.selected = true;
+      sel.insertBefore(o2, sel.firstChild);
+    }
+    if (!sel.options.length || !sel.value) sel.selectedIndex = 0;
+  }
+
+  function buildFontRows() {
+    var tbody = $('fontRows');
+    tbody.innerHTML = '';
+    C.ROLE_DEFS.forEach(function (rd) {
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-role', rd.key);
+      var isPN = rd.key === 'pageNumber';
+
+      var tdName = document.createElement('td');
+      tdName.className = 'role-name';
+      tdName.textContent = rd.label;
+      tr.appendChild(tdName);
+
+      var tdFont = document.createElement('td'); tdFont.className = 'col-font';
+      var selFont = document.createElement('select'); selFont.setAttribute('data-field', 'font');
+      tdFont.appendChild(selFont); tr.appendChild(tdFont);
+
+      var tdSize = document.createElement('td'); tdSize.className = 'col-size';
+      var selSize = document.createElement('select'); selSize.setAttribute('data-field', 'size');
+      tdSize.appendChild(selSize); tr.appendChild(tdSize);
+
+      var tdBold = document.createElement('td'); tdBold.className = 'col-bold';
+      var selBold = document.createElement('select'); selBold.setAttribute('data-field', 'bold');
+      selBold.innerHTML = '<option value="false">不加粗</option><option value="true">加粗</option>';
+      tdBold.appendChild(selBold); tr.appendChild(tdBold);
+
+      var tdLine = document.createElement('td'); tdLine.className = 'col-line';
+      if (isPN) {
+        tdLine.className += ' center'; tdLine.textContent = '—';
+      } else {
+        var inpLine = document.createElement('input');
+        inpLine.type = 'number'; inpLine.step = '1'; inpLine.min = '5'; inpLine.max = '120';
+        inpLine.setAttribute('data-field', 'lineHeight');
+        inpLine.title = '固定行距（磅）';
+        tdLine.appendChild(inpLine);
+      }
+      tr.appendChild(tdLine);
+
+      var tdIndent = document.createElement('td'); tdIndent.className = 'col-indent';
+      if (isPN) {
+        tdIndent.className += ' center'; tdIndent.textContent = '—';
+      } else {
+        var inpIndent = document.createElement('input');
+        inpIndent.type = 'number'; inpIndent.step = '1'; inpIndent.min = '0'; inpIndent.max = '10';
+        inpIndent.setAttribute('data-field', 'indent');
+        inpIndent.title = '首行缩进（字符）';
+        tdIndent.appendChild(inpIndent);
+      }
+      tr.appendChild(tdIndent);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildKeywordRows() {
+    var box = $('keywordBox');
+    box.innerHTML = '';
+    C.KEYWORD_DEFS.forEach(function (kd) {
+      var wrap = document.createElement('label');
+      wrap.className = 'kw-item';
+      var tri = document.createElement('b'); tri.className = 'tri'; tri.textContent = '▶';
+      var lab = document.createElement('span'); lab.className = 'kw-label'; lab.textContent = kd.label;
+      var sel = document.createElement('select');
+      sel.setAttribute('data-kw', kd.id);
+      C.KEYWORD_MODES.forEach(function (m) {
+        var o = document.createElement('option'); o.value = m.value; o.textContent = m.label; sel.appendChild(o);
+      });
+      wrap.appendChild(tri); wrap.appendChild(lab); wrap.appendChild(sel);
+      box.appendChild(wrap);
+    });
+  }
+
+  function buildStaticControls() {
+    fillFontSelect($('latinFont'), 'Times New Roman');
+    fillFontSelect($('rhOrganFont'), '方正小标宋简体');
+    fillFontSelect($('rhDocNoFont'), '仿宋_GB2312');
+    fillSizeSelect($('rhOrganSize'), 36);
+    fillSizeSelect($('rhDocNoSize'), 16);
+    buildFontRows();
+    buildKeywordRows();
+  }
+
+  /* ================= 表单读写（排版参数） ================= */
+
+  function getByPath(obj, path) {
+    var ps = path.split('.');
+    for (var i = 0; i < ps.length; i++) { if (!obj) return undefined; obj = obj[ps[i]]; }
+    return obj;
+  }
+  function setByPath(obj, path, val) {
+    var ps = path.split('.'), cur = obj;
+    for (var i = 0; i < ps.length - 1; i++) { if (!cur[ps[i]]) cur[ps[i]] = {}; cur = cur[ps[i]]; }
+    cur[ps[ps.length - 1]] = val;
+  }
+
+  function fillLayoutForm(params) {
+    params = C.normalizeParams(params);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bind]'), function (el) {
+      el.value = getByPath(params, el.getAttribute('data-bind'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-check]'), function (el) {
+      el.checked = !!params[el.getAttribute('data-check')];
+    });
+    C.ROLE_DEFS.forEach(function (rd) {
+      var tr = document.querySelector('#fontRows tr[data-role="' + rd.key + '"]');
+      if (!tr) return;
+      var st = params.fonts[rd.key];
+      fillFontSelect(tr.querySelector('[data-field="font"]'), st.font);
+      fillSizeSelect(tr.querySelector('[data-field="size"]'), st.size);
+      tr.querySelector('[data-field="bold"]').value = st.bold ? 'true' : 'false';
+      var line = tr.querySelector('[data-field="lineHeight"]');
+      if (line) line.value = st.lineHeight;
+      var ind = tr.querySelector('[data-field="indent"]');
+      if (ind) ind.value = st.indent;
+    });
+    fillFontSelect($('latinFont'), params.latinFont);
+    C.KEYWORD_DEFS.forEach(function (kd) {
+      var sel = document.querySelector('[data-kw="' + kd.id + '"]');
+      if (sel) sel.value = params.keywords[kd.id];
+    });
+    $('pnAlign').value = params.pageNumber.align;
+    $('pnEnabled').value = params.pageNumber.enabled ? 'true' : 'false';
+    $('pnLeft').value = params.pageNumber.leftSymbol;
+    $('pnRight').value = params.pageNumber.rightSymbol;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-clean]'), function (el) {
+      el.value = params.cleanup[el.getAttribute('data-clean')] ? 'true' : 'false';
+    });
+  }
+
+  function readLayoutForm() {
+    var p = C.defaultParams();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bind]'), function (el) {
+      var v = parseFloat(el.value);
+      if (!isNaN(v)) setByPath(p, el.getAttribute('data-bind'), v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-check]'), function (el) {
+      p[el.getAttribute('data-check')] = !!el.checked;
+    });
+    C.ROLE_DEFS.forEach(function (rd) {
+      var tr = document.querySelector('#fontRows tr[data-role="' + rd.key + '"]');
+      if (!tr) return;
+      var st = p.fonts[rd.key];
+      st.font = tr.querySelector('[data-field="font"]').value;
+      var sz = parseFloat(tr.querySelector('[data-field="size"]').value);
+      if (!isNaN(sz)) st.size = sz;
+      st.bold = tr.querySelector('[data-field="bold"]').value === 'true';
+      var line = tr.querySelector('[data-field="lineHeight"]');
+      if (line) { var lv = parseFloat(line.value); if (!isNaN(lv)) st.lineHeight = lv; }
+      var ind = tr.querySelector('[data-field="indent"]');
+      if (ind) { var iv = parseFloat(ind.value); if (!isNaN(iv)) st.indent = iv; }
+    });
+    p.latinFont = $('latinFont').value;
+    C.KEYWORD_DEFS.forEach(function (kd) {
+      var sel = document.querySelector('[data-kw="' + kd.id + '"]');
+      if (sel) p.keywords[kd.id] = sel.value;
+    });
+    p.pageNumber.align = $('pnAlign').value;
+    p.pageNumber.enabled = $('pnEnabled').value === 'true';
+    p.pageNumber.leftSymbol = $('pnLeft').value;
+    p.pageNumber.rightSymbol = $('pnRight').value;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-clean]'), function (el) {
+      p.cleanup[el.getAttribute('data-clean')] = el.value === 'true';
+    });
+    return C.normalizeParams(p);
+  }
+
+  function paramsFor(name) {
+    if (name === C.TEMPLATE_DEFAULT) return C.defaultParams();
+    if (state.custom[name]) return C.normalizeParams(state.custom[name]);
+    return C.defaultParams();
+  }
+
+  /* ================= 表单读写（红头） ================= */
+
+  function fillRedheadForm(rh) {
+    rh = C.normalizeRedhead(rh);
+    $('rhOrgan').value = rh.organ;
+    $('rhDocNo').value = rh.docNo;
+    $('rhIssuer').value = rh.issuer;
+    fillFontSelect($('rhOrganFont'), rh.organFont);
+    fillSizeSelect($('rhOrganSize'), rh.organSize);
+    $('rhOrganLine').value = rh.organLine;
+    $('rhOrganSpacing').value = rh.organSpacing;
+    $('rhOrganScale').value = rh.organScale;
+    fillFontSelect($('rhDocNoFont'), rh.docNoFont);
+    fillSizeSelect($('rhDocNoSize'), rh.docNoSize);
+    $('rhDocNoLine').value = rh.docNoLine;
+    $('rhRedLineEnabled').value = rh.redLineEnabled ? 'true' : 'false';
+    $('rhRedLineWeight').value = String(rh.redLineWeight);
+    if ($('rhRedLineWeight').value !== String(rh.redLineWeight)) {
+      // 模板中可能是非预设线宽，补一个选项
+      var o = document.createElement('option'); o.value = String(rh.redLineWeight); o.textContent = rh.redLineWeight + '（自定义）';
+      $('rhRedLineWeight').appendChild(o); $('rhRedLineWeight').value = String(rh.redLineWeight);
+    }
+    $('rhBlankAfter').value = rh.blankAfterLine;
+  }
+
+  function readRedheadForm() {
+    var numv = function (id, def) { var v = parseFloat($(id).value); return isNaN(v) ? def : v; };
+    return C.normalizeRedhead({
+      organ: $('rhOrgan').value,
+      docNo: $('rhDocNo').value,
+      issuer: $('rhIssuer').value,
+      organFont: $('rhOrganFont').value,
+      organSize: numv('rhOrganSize', 36),
+      organLine: numv('rhOrganLine', 44),
+      organSpacing: numv('rhOrganSpacing', 0),
+      organScale: numv('rhOrganScale', 100),
+      docNoFont: $('rhDocNoFont').value,
+      docNoSize: numv('rhDocNoSize', 16),
+      docNoLine: numv('rhDocNoLine', 28),
+      redLineEnabled: $('rhRedLineEnabled').value === 'true',
+      redLineWeight: numv('rhRedLineWeight', 12),
+      blankAfterLine: numv('rhBlankAfter', 2)
+    });
+  }
+
+  /* ================= 模板与界面状态 ================= */
+
+  function renderTemplates() {
+    var sel = $('templateSel');
+    sel.innerHTML = '';
+    C.templateNames(state).forEach(function (name) {
+      var o = document.createElement('option');
+      o.value = name;
+      o.textContent = name === C.TEMPLATE_DEFAULT ? '系统默认' : name;
+      sel.appendChild(o);
+    });
+    sel.value = selectedName;
+    $('activeTplLabel').textContent = state.current;
+  }
+
+  function setHint(text, ok, hide) {
+    var el = $('tplHint');
+    el.textContent = text || '';
+    el.classList.toggle('ok', !!ok);
+    el.classList.toggle('hidden', !!hide);
+  }
+
+  function refreshLock() {
+    var locked = selectedName === C.TEMPLATE_DEFAULT;
+    var panel = $('panel-layout');
+    Array.prototype.forEach.call(panel.querySelectorAll('input, select'), function (el) {
+      el.disabled = locked;
+    });
+    $('btnRenameTpl').disabled = locked;
+    $('btnDeleteTpl').disabled = locked;
+    $('btnResetForm').disabled = locked || !state.custom[selectedName];
+    var btnSave = $('btnSave');
+    btnSave.disabled = locked;
+    btnSave.innerHTML = locked ? '设为当前模板固定参数 <span class="lock-tip">（默认模板只读）</span>' : '设为当前模板固定参数';
+    if (locked) {
+      setHint('默认模板不能调整参数，请选择其他模板，或点击「新建模板」创建自定义模板。', false, false);
+    } else {
+      var p = paramsFor(selectedName);
+      var d = C.defaultParams();
+      var diff = JSON.stringify(p) !== JSON.stringify(d);
+      setHint('正在编辑自定义模板「' + selectedName + '」：修改参数后点击右侧蓝色按钮保存并设为当前排版模板。' + (diff ? '' : '（当前为默认参数）'), true, false);
+    }
+  }
+
+  function reloadView(keepSelected) {
+    if (!keepSelected) {
+      if (state.current !== C.TEMPLATE_DEFAULT && state.custom[state.current]) selectedName = state.current;
+      else selectedName = C.TEMPLATE_DEFAULT;
+    }
+    renderTemplates();
+    fillLayoutForm(paramsFor(selectedName));
+    refreshLock();
+    fillRedheadForm(state.redhead);
+  }
+
+  function persist(showError) {
+    var ok = Host.save(state);
+    if (!ok && showError) {
+      toast('参数已在本次会话生效，但未能写入配置文件（重启后可能丢失）。\n可在加载项目录确认是否有写入权限。', 3600);
+    }
+    return ok;
+  }
+
+  /* ================= 动作 ================= */
+
+  function onSelectTemplate() {
+    selectedName = $('templateSel').value;
+    state.current = selectedName;
+    persist(false);
+    fillLayoutForm(paramsFor(selectedName));
+    refreshLock();
+    renderTemplates();
+    toast('已切换当前排版模板：' + selectedName, 1600);
+  }
+
+  function onNewTemplate() {
+    var baseParams = selectedName === C.TEMPLATE_DEFAULT ? C.defaultParams() : readLayoutForm();
+    var idx = 1, guess = '我的模板';
+    while (state.custom[guess]) { idx++; guess = '我的模板' + idx; }
+    askInput('新建模板', '', guess).then(function (name) {
+      if (name == null) return;
+      name = String(name).trim();
+      if (!name) { toast('模板名称不能为空'); return; }
+      if (name === C.TEMPLATE_DEFAULT) { toast('「系统默认」为内置保留名称，请换一个名称'); return; }
+      if (state.custom[name]) { toast('模板「' + name + '」已存在，请换一个名称'); return; }
+      C.upsertTemplate(state, name, baseParams);
+      selectedName = name;
+      persist(true);
+      renderTemplates();
+      fillLayoutForm(paramsFor(name));
+      refreshLock();
+      toast('已新建模板「' + name + '」并设为当前模板');
+    });
+  }
+
+  function onRenameTemplate() {
+    if (selectedName === C.TEMPLATE_DEFAULT) { toast('系统默认模板不能重命名'); return; }
+    var old = selectedName;
+    askInput('重命名模板', '', old).then(function (name) {
+      if (name == null) return;
+      name = String(name).trim();
+      if (!name || name === old) return;
+      if (name === C.TEMPLATE_DEFAULT || state.custom[name]) { toast('模板名称不可用，请换一个名称'); return; }
+      try {
+        C.renameTemplate(state, old, name);
+      } catch (e) { toast(e.message || String(e)); return; }
+      selectedName = name;
+      persist(true);
+      renderTemplates();
+      refreshLock();
+      toast('已重命名为「' + name + '」');
+    });
+  }
+
+  function onDeleteTemplate() {
+    if (selectedName === C.TEMPLATE_DEFAULT) { toast('系统默认模板不能删除'); return; }
+    var name = selectedName;
+    askConfirm('删除模板', '确定删除模板「' + name + '」吗？\n删除后不可恢复。', '删除').then(function (yes) {
+      if (!yes) return;
+      C.deleteTemplate(state, name);
+      selectedName = state.current;
+      persist(true);
+      renderTemplates();
+      fillLayoutForm(paramsFor(selectedName));
+      refreshLock();
+      toast('已删除模板「' + name + '」');
+    });
+  }
+
+  function onResetForm() {
+    if (selectedName === C.TEMPLATE_DEFAULT) return;
+    fillLayoutForm(paramsFor(selectedName));
+    refreshLock();
+    toast('已还原为模板「' + selectedName + '」已保存的参数', 1700);
+  }
+
+  function onSaveTemplate() {
+    if (selectedName === C.TEMPLATE_DEFAULT) {
+      toast('默认模板不能修改，请先点击「新建模板」');
+      return;
+    }
+    var p = readLayoutForm();
+    state.custom[selectedName] = p;
+    state.current = selectedName;
+    var ok = persist(true);
+    renderTemplates();
+    refreshLock();
+    if (ok) toast('已保存到模板「' + selectedName + '」，并设为当前排版模板', 2200);
+  }
+
+  function onSaveRedhead(apply) {
+    state.redhead = readRedheadForm();
+    var ok = persist(true);
+    if (!apply) {
+      if (ok) toast('红头设置已保存');
+      return;
+    }
+    var showRes = function (res) {
+      if (!res) {
+        toast('已保存红头设置；请点击功能区「自动红头」按钮应用到文档。', 2800);
+        return;
+      }
+      if (res.ok) {
+        toast(res.message || '已生成红头', 2200);
+      } else if (res.needConfig) {
+        toast(res.message || '请先填写发文机关标志或发文字号', 2600);
+      } else {
+        toast(res.message || '生成红头失败', 3000);
+      }
+    };
+    var res = Host.applyRedhead();
+    if (res && typeof res.then === 'function') res.then(showRes).catch(function (e) { showRes({ ok: false, message: String(e && e.message || e) }); });
+    else showRes(res);
+  }
+
+  function switchTab(tab) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-panel'), function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + tab);
+    });
+    $('layoutFooter').classList.toggle('hidden', tab !== 'layout');
+    $('redheadFooter').classList.toggle('hidden', tab !== 'redhead');
+    try { history.replaceState(null, '', tab === 'redhead' ? '#redhead' : '#layout'); } catch (e) {}
+  }
+
+  /* ================= 事件绑定 ================= */
+
+  function bind() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (b) {
+      b.addEventListener('click', function () {
+        switchTab(b.getAttribute('data-tab'));
+        if (b.getAttribute('data-tab') === 'redhead') fillRedheadForm(state.redhead);
+      });
+    });
+
+    $('templateSel').addEventListener('change', onSelectTemplate);
+    $('btnNewTpl').addEventListener('click', onNewTemplate);
+    $('btnRenameTpl').addEventListener('click', onRenameTemplate);
+    $('btnDeleteTpl').addEventListener('click', onDeleteTemplate);
+    $('btnResetForm').addEventListener('click', onResetForm);
+    $('btnSave').addEventListener('click', onSaveTemplate);
+    $('btnRhReset').addEventListener('click', function () {
+      fillRedheadForm(C.defaultRedhead());
+      toast('已填入默认红头参数（尚未保存）', 1700);
+    });
+    $('btnRhSave').addEventListener('click', function () { onSaveRedhead(false); });
+    $('btnRhApply').addEventListener('click', function () { onSaveRedhead(true); });
+
+    $('modalOk').addEventListener('click', function () {
+      var input = $('modalInput');
+      closeModal(input.classList.contains('hidden') ? true : input.value);
+    });
+    $('modalCancel').addEventListener('click', function () { closeModal(null); });
+    document.addEventListener('keydown', function (e) {
+      if ($('modalMask').classList.contains('hidden')) return;
+      if (e.key === 'Enter') { e.preventDefault(); $('modalOk').click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); $('modalCancel').click(); }
+    });
+  }
+
+  /* ================= 启动 ================= */
+
+  function init() {
+    state = Host.load();
+    selectedName = state.current;
+    buildStaticControls();
+    bind();
+    reloadView(true);
+    var hash = String(location.hash || '').replace('#', '');
+    switchTab(hash === 'redhead' ? 'redhead' : 'layout');
+    // 从宿主切回时同步最新配置（多窗口场景）
+    window.addEventListener('focus', function () {
+      // 仅在无未保存编辑风险时轻量刷新模板列表
+      try {
+        var fresh = Host.load();
+        if (fresh && C.templateNames(fresh).join('|') !== C.templateNames(state).join('|')) {
+          state = fresh;
+          if (!state.custom[selectedName]) selectedName = state.current;
+          renderTemplates();
+        }
+      } catch (e) {}
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# 依赖与日志
+node_modules/
+*.log
+
+# 工作台/编辑器自身文件
+*.miora
+
+# 运行时生成的用户配置（保存在 WPS 加载项目录）
+kuaipai_config.json

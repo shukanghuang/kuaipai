@@ -1,0 +1,8 @@
+{
+  "name": "kuaipai-wps",
+  "version": "1.0.0",
+  "description": "快排助手 —— Word/WPS 文字一键排版加载项（WPS JS 版）",
+  "addonType": "wps",
+  "main": "index.html",
+  "license": "MIT"
+}
